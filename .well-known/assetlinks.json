@@ -43,7 +43,8 @@
       "namespace": "android_app",
       "package_name": "io.github.jeancleiteeeeee_blip.jotapdf",
       "sha256_cert_fingerprints": [
-        "A5:5A:42:AE:49:85:C6:36:AC:ED:99:96:10:8C:83:9A:36:8C:72:96:99:33:04:19:7D:BC:5E:02:7C:B8:87:F9"
+        "A5:5A:42:AE:49:85:C6:36:AC:ED:99:96:10:8C:83:9A:36:8C:72:96:99:33:04:19:7D:BC:5E:02:7C:B8:87:F9",
+        "E1:D1:05:AC:B0:08:B9:06:80:1C:36:B9:EF:54:C6:61:D8:25:1F:81:BE:C7:85:D7:4E:B6:9C:81:11:59:DC:2C"
       ]
     }
   }
