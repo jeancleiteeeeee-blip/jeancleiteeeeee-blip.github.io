@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Jota Pdf</title>
+<title>Jota PDF</title>
 <meta name="description" content="Leia, marque, assine, edite e junte PDFs">
-<meta name="theme-color" content="#4338ca">
+<meta name="theme-color" content="#0a6fe6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo-96.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @font-face{font-family:Barlow;src:url(fonts/barlow-400.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -18,8 +18,8 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#eceef3,#121318);--ink:light-dark(#16181d,#eef0f4);--soft:light-dark(#5f6573,#a4aab6);
 --card:light-dark(#ffffff,#1c1e25);--line:light-dark(#dcdfe6,#2e313a);--chip:light-dark(#f1f2f6,#262932);
---mag:#4f46e5;--mag2:#7c3aed;--azul:#2563eb;--navy:#1e1b4b;--ok:#15803d;--red:#dc2626;
---visor:light-dark(#d9dce3,#0b0c0f);--grad:linear-gradient(135deg,#2563eb,#7c3aed)}
+--mag:#0b6fe0;--mag2:#0a9cf2;--azul:#2563eb;--navy:#0b2f57;--ok:#15803d;--red:#dc2626;
+--visor:light-dark(#d9dce3,#0b0c0f);--grad:linear-gradient(135deg,#0a9cf2,#0956d6);--grad2:linear-gradient(135deg,#0b3a6e,#0a6fe6)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
@@ -30,23 +30,26 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- abertura ---------- */
-#splash{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff 0,#eef0ff 60%,#dfe2fb 100%);transition:opacity .45s,visibility .45s}
+#splash{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff 0,#e6f2fd 60%,#d6e8f8 100%);transition:opacity .45s,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
 .sp-in{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px}
-.sp-in img{width:clamp(120px,34vw,170px);height:auto;filter:drop-shadow(0 12px 26px #4f46e555);animation:pop .7s cubic-bezier(.2,.9,.3,1.3)}
-.sp-nome{font:700 clamp(40px,12vw,58px)/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sp-in p{margin:0;color:#4a4f6a;font-weight:500;font-size:16px}
-.sp-bar{width:160px;height:4px;border-radius:4px;background:#d9dcf7;overflow:hidden;margin-top:6px}.sp-bar i{display:block;height:100%;width:40%;background:var(--grad);border-radius:4px;animation:load 1.1s ease-in-out infinite}
-.sp-ver{color:#7a7f99;font:600 13px Barlow,sans-serif}
+.sp-in img{width:clamp(120px,34vw,170px);height:auto;filter:drop-shadow(0 12px 26px #0b6fe055);animation:pop .7s cubic-bezier(.2,.9,.3,1.3)}
+.sp-in img.sp-wm{width:clamp(200px,62vw,300px);height:auto;filter:none;animation:sobe .7s .15s both}
+@keyframes sobe{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.sp-in p{margin:0;color:#3d5573;font-weight:500;font-size:16px}
+.sp-bar{width:160px;height:4px;border-radius:4px;background:#d3e5f6;overflow:hidden;margin-top:6px}.sp-bar i{display:block;height:100%;width:40%;background:var(--grad);border-radius:4px;animation:load 1.1s ease-in-out infinite}
+.sp-ver{color:#6a83a0;font:600 13px Barlow,sans-serif}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes load{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 
 /* ---------- topo ---------- */
-.top{height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 6px 0 10px;display:flex;align-items:center;gap:4px;background:light-dark(#fff,#181a20);border-bottom:3px solid transparent;border-image:var(--grad) 1;box-shadow:0 1px 8px #1e1b4b14;position:relative;z-index:50}
+.top{height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 6px 0 10px;display:flex;align-items:center;gap:4px;background:light-dark(#fff,#181a20);border-bottom:3px solid transparent;border-image:var(--grad) 1;box-shadow:0 1px 8px #0b2f5714;position:relative;z-index:50}
 .brand{display:flex;align-items:center;gap:9px;background:none;border:0;padding:0 4px;min-height:44px;flex:1;text-align:left;overflow:hidden}
-.brand img{width:36px;height:36px;flex:none}
+.brand img{width:38px;height:38px;flex:none}
+.brand img.wm{width:auto;height:25px;margin:1px 0 2px}
+.wm-e{display:none}html.escuro .wm-c{display:none}html.escuro .wm-e{display:inline}
 .brand .tt{display:flex;flex-direction:column;overflow:hidden;line-height:1.1}
-.brand b{font:700 21px/1.05 'Barlow Condensed',Barlow,sans-serif;color:light-dark(var(--navy),#e0e0ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand b{font:700 21px/1.05 'Barlow Condensed',Barlow,sans-serif;color:light-dark(var(--navy),#dcecfb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:42px;height:42px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:light-dark(#3b3f55,#d6d8e4);flex:none}
 .ib:active,.ib:hover{background:var(--chip)}
@@ -59,7 +62,7 @@ main{position:relative;height:calc(100dvh - 58px - env(safe-area-inset-top))}
 .tela.on{display:flex}
 #t-inicio{overflow:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px;margin:0 auto;width:100%}
-.hero{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:var(--grad);color:#fff;margin-bottom:14px;box-shadow:0 8px 22px #4f46e533}
+.hero{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:var(--grad2);color:#fff;margin-bottom:14px;box-shadow:0 8px 22px #0b6fe033}
 .hero img{width:62px;height:62px;flex:none;filter:drop-shadow(0 4px 10px #0003)}
 .hero h2{margin:0 0 2px;font:700 24px/1.1 'Barlow Condensed',Barlow,sans-serif}
 .hero p{margin:0;font-size:14px;opacity:.94}
@@ -93,7 +96,7 @@ body.noturno .pg{background:#1a1a1a}
 body.desenhando .pg svg.ov{touch-action:none}
 .anot{cursor:pointer}
 .anot.selec,.alca{touch-action:none}
-#chipPag{position:absolute;right:12px;top:10px;z-index:5;background:#1e1b4bcc;color:#fff;font-weight:600;font-size:13px;border-radius:20px;padding:4px 11px;border:0;backdrop-filter:blur(4px)}
+#chipPag{position:absolute;right:12px;top:10px;z-index:5;background:#0b2f57cc;color:#fff;font-weight:600;font-size:13px;border-radius:20px;padding:4px 11px;border:0;backdrop-filter:blur(4px)}
 #zoomBox{position:absolute;right:10px;bottom:12px;z-index:5;display:flex;flex-direction:column;gap:6px}
 #zoomBox button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 2px 8px #0002;color:var(--ink)}
 #buscaBar{display:flex;gap:4px;align-items:center;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -120,7 +123,7 @@ body.desenhando .pg svg.ov{touch-action:none}
 .pill svg.i{width:18px;height:18px}
 #ferr{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
 .fb{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px;padding:7px 6px;border-radius:12px;border:0;background:none;font-size:11.5px;font-weight:600;color:var(--soft);flex:none}
-.fb.on{background:light-dark(#eef0ff,#2a2b4a);color:var(--mag)}
+.fb.on{background:light-dark(#e6f2fd,#173250);color:var(--mag)}
 .tabs{display:flex}
 .tabs button{flex:1;border:0;background:none;padding:8px 2px 7px;font-weight:600;font-size:12.5px;color:var(--soft);border-top:3px solid transparent;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tabs button[aria-selected=true]{color:var(--mag);border-color:var(--mag)}
@@ -134,7 +137,7 @@ body.desenhando .pg svg.ov{touch-action:none}
 .subacoes{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;padding-bottom:calc(10px + env(safe-area-inset-bottom));scrollbar-width:none}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 .mini{position:relative;border-radius:10px;background:var(--card);border:2px solid transparent;padding:6px;text-align:center;font-weight:600;font-size:12.5px;color:var(--soft)}
-.mini.on{border-color:var(--mag);background:light-dark(#eef0ff,#25264a)}
+.mini.on{border-color:var(--mag);background:light-dark(#e6f2fd,#173250)}
 .mini canvas,.mini .ph{width:100%;aspect-ratio:.72;object-fit:contain;background:#fff;border-radius:4px;display:block;box-shadow:0 1px 4px #0002}
 .mini .ck{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #c9ccd6;display:grid;place-items:center}
 .mini.on .ck{background:var(--mag);border-color:var(--mag);color:#fff}
@@ -142,7 +145,7 @@ body.desenhando .pg svg.ov{touch-action:none}
 .lista-j .n{width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .lista-j .tx{flex:1;overflow:hidden}.lista-j b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.lista-j small{color:var(--soft)}
 .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-.btn.pri{background:var(--grad);color:#fff;box-shadow:0 4px 12px #4f46e540}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 4px 12px #0b6fe040}
 .btn.ok{background:var(--ok);color:#fff}
 .btn.perigo{background:#fde8e8;color:var(--red)}
 .btn:disabled{opacity:.45}
@@ -166,7 +169,7 @@ body.desenhando .pg svg.ov{touch-action:none}
 .menu-it{display:flex;gap:14px;align-items:center;width:100%;padding:13px 6px;border:0;background:none;text-align:left;border-bottom:1px solid var(--line);font-weight:600}
 .menu-it:last-child{border-bottom:0}
 .menu-it small{display:block;font-weight:400;color:var(--soft);font-size:12.5px}
-.menu-it .bolha{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:light-dark(#eef0ff,#262844);color:var(--mag);flex:none}
+.menu-it .bolha{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:light-dark(#e6f2fd,#173250);color:var(--mag);flex:none}
 .assin{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .assin button{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px;height:70px;display:grid;place-items:center;position:relative}
 .assin button.on{border-color:var(--mag)}
@@ -176,23 +179,44 @@ body.desenhando .pg svg.ov{touch-action:none}
 .carimbos button{border:2px solid currentColor;border-radius:8px;background:none;font:700 13px Barlow,sans-serif;padding:6px 10px;letter-spacing:.04em}
 .carimbos button.on{background:currentColor}.carimbos button.on span{color:#fff}
 
-#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1e1b4bf0;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:300;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#0b2f57f0;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:300;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #carregando{position:fixed;inset:0;z-index:250;display:grid;place-items:center;background:#0b0c1a55}
 #carregando div{background:var(--card);border-radius:16px;padding:18px 22px;display:flex;gap:12px;align-items:center;font-weight:600;box-shadow:0 10px 30px #0004}
 #carregando i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--mag);animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+/* juntar */
+.lista-j .it .tp{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.dica-j{color:var(--soft);font-size:12.5px;margin:10px 2px 0;text-align:center}
+/* configurações */
+.cfg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.cfg-l{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cfg-l:last-child{border-bottom:0}
+.cfg-l.col{flex-direction:column;align-items:stretch;gap:8px}
+.cfg-l .tx{flex:1}.cfg-l .tx b{display:block;font-weight:600}.cfg-l .tx small{display:block;color:var(--soft);font-size:12.5px;line-height:1.3}
+.seg{display:flex;background:var(--chip);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 4px;font-weight:600;font-size:13px;color:var(--soft)}
+.seg button.on{background:var(--card);color:var(--mag);box-shadow:0 1px 3px #0002}
+.sw{width:50px;height:30px;border-radius:15px;background:light-dark(#c9d2de,#3a4150);border:0;position:relative;flex:none;transition:.2s;padding:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
+.sw[aria-checked=true]{background:var(--mag)}.sw[aria-checked=true]::after{left:23px}
+.cfg-l input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);outline:none;user-select:text;-webkit-user-select:text}
+.cfg-cores{display:flex;gap:8px;flex-wrap:wrap}
+.sobre{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;text-align:center}
+.sobre img.ic{width:84px;height:84px}.sobre img.wm{height:30px}
+.sobre small{color:var(--soft)}
 @media (min-width:900px){.acoes{grid-template-columns:repeat(4,1fr)}.act.grande{grid-column:span 2}}
 </style>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf-lib.min.js"></script>
 </head>
 <body>
-<div id="splash"><div class="sp-in"><img src="icon-512.png" alt=""><div class="sp-nome">Jota Pdf</div><p>Leia, marque, assine e junte PDFs</p><div class="sp-bar"><i></i></div><div class="sp-ver" id="spVer"></div></div></div>
+<div id="splash"><div class="sp-in"><img src="icon-512.png" alt=""><img class="sp-wm" src="palavra.png" alt="Jota PDF"><p>Leia, marque, assine e junte PDFs</p><div class="sp-bar"><i></i></div><div class="sp-ver" id="spVer"></div></div></div>
 
 <header class="top">
   <button class="ib" id="bVoltar" title="Voltar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <button class="brand" id="bMarca" type="button"><img src="icon-192.png" alt=""><span class="tt"><b id="tTitulo">Jota Pdf</b><small id="tSub">Leitor e editor de PDF</small></span></button>
+  <button class="brand" id="bMarca" type="button"><img src="logo-96.png" alt=""><span class="tt"><b id="tTitulo"><img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF"></b><small id="tSub">Leitor e editor de PDF</small></span></button>
+  <button class="ib" id="bCfg" title="Configurações"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <span id="acoesLeitor" hidden style="display:contents">
     <button class="ib" id="bBusca" title="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     <button class="ib" id="bDesf" title="Desfazer"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -215,7 +239,7 @@ body.desenhando .pg svg.ov{touch-action:none}
     </div>
     <div class="secao">Recentes <button id="bLimparRec" hidden>Limpar</button></div>
     <div id="recentes"></div>
-    <div class="rodape">Jota Pdf · versão <span id="verRod"></span></div>
+    <div class="rodape"><img src="palavra.png" class="wm-c" alt="Jota PDF" style="height:22px;opacity:.85"><img src="palavra-escura.png" class="wm-e" alt="Jota PDF" style="height:22px;opacity:.85"><br>versão <span id="verRod"></span></div>
   </div></section>
 
   <!-- LEITOR -->
@@ -258,9 +282,15 @@ body.desenhando .pg svg.ov{touch-action:none}
   <!-- JUNTAR -->
   <section class="tela tela-sub" id="t-juntar">
     <div class="subtopo"><button class="ib" id="jVoltar"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h3 id="jTitulo">Juntar PDFs</h3></div>
-    <div class="subcorpo"><div class="wrap"><p style="margin:0 0 10px;color:var(--soft);font-size:14px" id="jDica">Adicione os arquivos na ordem em que devem ficar. Use as setas para mudar a ordem. Fotos também entram.</p><div class="lista-j" id="jLista"></div>
-      <button class="btn" id="jAdd" style="width:100%"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar arquivos</button></div></div>
+    <div class="subcorpo"><div class="wrap"><p style="margin:0 0 10px;color:var(--soft);font-size:14px" id="jDica"></p><div class="lista-j" id="jLista"></div>
+      <div class="linha"><button class="btn" id="jAddPdf" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar PDFs</button><button class="btn" id="jAddFoto" style="flex:1"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Adicionar fotos</button></div>
+      <p class="dica-j">Dica: para escolher vários de uma vez, segure o dedo sobre o primeiro arquivo e depois toque nos outros.</p></div></div>
     <div class="subacoes"><button class="btn pri" id="jFazer" style="flex:1">Juntar</button></div>
+  </section>
+  <!-- CONFIGURAÇÕES -->
+  <section class="tela tela-sub" id="t-config">
+    <div class="subtopo"><button class="ib" id="cfgVoltar"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h3>Configurações</h3></div>
+    <div class="subcorpo"><div class="wrap" id="cfgCorpo"></div></div>
   </section>
 </main>
 
@@ -268,13 +298,14 @@ body.desenhando .pg svg.ov{touch-action:none}
 <div id="folha" role="dialog" aria-modal="true"><div class="alca-f"></div><h3 id="fTit"></h3><p class="sub" id="fSub"></p><div class="fc" id="fCorpo"></div><div class="fb2" id="fBotoes"></div></div>
 <div id="toast"></div>
 <div id="carregando" hidden><div><i></i><span id="carTxt">Carregando…</span></div></div>
-<input type="file" id="arqPdf" accept="application/pdf,.pdf,image/*" hidden>
-<input type="file" id="arqVarios" accept="application/pdf,.pdf,image/*" multiple hidden>
+<input type="file" id="arqPdf" accept="application/pdf" hidden>
+<input type="file" id="arqPdfs" accept="application/pdf" multiple hidden>
+<input type="file" id="arqFotos" accept="image/*" multiple hidden>
 <input type="file" id="arqImg" accept="image/*" hidden>
 
 <script>
 'use strict';
-const VERSAO = '1226-01';
+const VERSAO = '1226-02';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const {PDFDocument, rgb, degrees, StandardFonts, BlendMode, LineCapStyle, PDFName, PDFHexString} = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
@@ -315,6 +346,7 @@ const IC = {
   esq: '<path d="M15 18l-6-6 6-6"/>', dir: '<path d="m9 18 6-6-6-6"/>',
   sumario: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   lua: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   agua: '<path d="M12 2.7s-6 6.3-6 11.3a6 6 0 0 0 12 0c0-5-6-11.3-6-11.3z"/>',
   numero: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
   lista: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
@@ -357,6 +389,13 @@ let CFG = carregarJSON('jota-cfg', {});
 for (const k in PADRAO) CFG[k] = Object.assign({}, PADRAO[k], CFG[k] || {});
 function salvarCfg() { localStorage.setItem('jota-cfg', JSON.stringify(CFG)) }
 function carregarJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }
+// Configurações do app (tela Configurações)
+const AJ_PADRAO = {tema: 'auto', noturno: false, zoomInicial: 'largura', retomar: true, telaLigada: false, botoesZoom: true, splash: true,
+  autor: 'Jota PDF', sufixo: '_editado', botaoComp: 'perguntar', fotoPagina: 'a4', fotoMargem: true, fotoQualidade: 'alta', maxRecentes: 12};
+const AJ = Object.assign({}, AJ_PADRAO, carregarJSON('jota-ajustes', {}));
+if (localStorage.getItem('jota-noturno')) { AJ.noturno = true; localStorage.removeItem('jota-noturno') }
+function salvarAj() { localStorage.setItem('jota-ajustes', JSON.stringify(AJ)) }
+const QUALI = {alta: [2400, .9], media: [1800, .82], leve: [1280, .72]};
 
 /* =========================================================================
    Utilidades de interface
@@ -453,9 +492,9 @@ async function imagemParaJpeg(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = url });
-    let w = img.naturalWidth, h = img.naturalHeight; const m = 2400 / Math.max(w, h); if (m < 1) { w = Math.round(w * m); h = Math.round(h * m) }
+    const [lim, q] = QUALI[AJ.fotoQualidade] || QUALI.alta; let w = img.naturalWidth, h = img.naturalHeight; const m = lim / Math.max(w, h); if (m < 1) { w = Math.round(w * m); h = Math.round(h * m) }
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
-    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .88));
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
     return {bytes: new Uint8Array(await blob.arrayBuffer()), w, h};
   } finally { URL.revokeObjectURL(url) }
 }
@@ -464,20 +503,67 @@ async function arquivosParaPdf(arquivos) {  // PDFs e imagens -> um PDF
   for (const f of arquivos) {
     const b = f.bytes || await lerArquivo(f);
     if (ehPdf(f, b)) {
-      const src = await PDFDocument.load(b, {ignoreEncryption: true});
-      const idx = f.paginasSel || src.getPageIndices();
-      (await out.copyPages(src, idx)).forEach(p => out.addPage(p));
+      let copiado = false;
+      if (!f.raster) {
+        try {
+          const src = await PDFDocument.load(b);  // PDF com senha/cadeado cai na cópia em imagem abaixo
+          const idx = f.paginasSel || src.getPageIndices();
+          (await out.copyPages(src, idx)).forEach(p => out.addPage(p)); copiado = true;
+        } catch (e) { console.warn('cópia direta falhou, usando imagem', e) }
+      }
+      if (!copiado) await pdfComoImagens(b, out, f);
     } else {
       const {bytes, w, h} = await imagemParaJpeg(f);
       const img = await out.embedJpg(bytes);
-      const PW = 595, PH = 842, M = 24, ret = w > h;
-      const pw = ret ? PH : PW, ph = ret ? PW : PH;
+      const M = AJ.fotoMargem ? 24 : 0; let pw, ph;
+      if (AJ.fotoPagina === 'foto') { const k = 842 / Math.max(w, h); pw = w * k + 2 * M; ph = h * k + 2 * M }
+      else { const ret = w > h; pw = ret ? 842 : 595; ph = ret ? 595 : 842 }
       const s = Math.min((pw - 2 * M) / w, (ph - 2 * M) / h);
       const pg = out.addPage([pw, ph]);
       pg.drawImage(img, {x: (pw - w * s) / 2, y: (ph - h * s) / 2, width: w * s, height: h * s});
     }
   }
   return await out.save();
+}
+// PDFs que não dá para copiar direto (com cadeado, danificados): cada página vira imagem de alta qualidade
+async function abrirPdfjs(b, nome) {
+  let senha;
+  for (let t = 0; ; t++) {
+    try { return await pdfjsLib.getDocument({data: b.slice(), password: senha, isEvalSupported: false}).promise }
+    catch (e) {
+      if (e && e.name === 'PasswordException') {
+        const vis = !$('#carregando').hidden; carregando(false);
+        senha = await pedirTexto('PDF protegido', `${nome || 'Arquivo'}: ${t ? 'senha incorreta, tente de novo.' : 'digite a senha.'}`, '', {rotulo: 'Senha', linha: true, ok: 'OK'});
+        if (vis) carregando(true, 'Juntando…');
+        if (senha == null) throw new Error('arquivo com senha: ' + (nome || ''));
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+async function pdfComoImagens(b, out, f = {}) {
+  const d = await abrirPdfjs(b, f.name);
+  try {
+    const idx = f.paginasSel || [...Array(d.numPages).keys()];
+    for (const i of idx) {
+      const pg = await d.getPage(i + 1), vp1 = pg.getViewport({scale: 1}), esc = Math.min(2.2, 2600 / Math.max(vp1.width, vp1.height)), vp = pg.getViewport({scale: esc});
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await pg.render({canvasContext: x, viewport: vp}).promise;
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+      const img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      out.addPage([vp1.width, vp1.height]).drawImage(img, {x: 0, y: 0, width: vp1.width, height: vp1.height});
+      c.width = c.height = 0;
+    }
+  } finally { d.destroy() }
+}
+async function contarPaginas(f) {  // devolve o nº de páginas; marca f.raster se precisar virar imagem
+  try { return (await PDFDocument.load(f.bytes)).getPageCount() }
+  catch (e) {
+    try { const n = (await PDFDocument.load(f.bytes, {ignoreEncryption: true})).getPageCount(); f.raster = true; return n }
+    catch (e2) { const d = await abrirPdfjs(f.bytes, f.name); const n = d.numPages; d.destroy(); f.raster = true; return n }
+  }
 }
 async function abrirArquivo(f) {
   carregando(true, 'Abrindo…');
@@ -531,7 +617,7 @@ async function montarPaginas() {
   });
   layout(); desenharTodas();
 }
-function larguraBase() { const W = $('#paginas').clientWidth || window.innerWidth; const mw = Math.max(...E.pags.map(p => p.w)); return Math.min(W - 16, 980) / mw }
+function larguraBase() { const sc = $('#paginas'), W = sc.clientWidth || window.innerWidth, H = sc.clientHeight || window.innerHeight; const mw = Math.max(...E.pags.map(p => p.w)), mh = Math.max(...E.pags.map(p => p.h)); const l = Math.min(W - 16, 980) / mw; return AJ.zoomInicial === 'pagina' ? Math.min(l, (H - 24) / mh) : l }
 function layout() {
   if (!E.pags.length || E.pags.some(p => !p.el)) return;
   E.escala = larguraBase() * E.zoom;
@@ -777,8 +863,8 @@ function desenharTodas() { E.pags.forEach((p, i) => { desenharPagina(i); desenha
 function caixaSelecao(a) {
   const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'selbox');
   const b = bbox(a), m = 5, k = 1 / E.escala;  // alças com tamanho constante na tela
-  let h = `<rect x="${b.x - m}" y="${b.y - m}" width="${b.w + 2 * m}" height="${b.h + 2 * m}" fill="none" stroke="#4f46e5" stroke-width="${1.6 * k}" stroke-dasharray="${6 * k} ${4 * k}" pointer-events="none"/>`;
-  const al = (x, y, n) => `<circle class="alca" data-al="${n}" cx="${x}" cy="${y}" r="${11 * k}" fill="#fff" stroke="#4f46e5" stroke-width="${2.4 * k}"/>`;
+  let h = `<rect x="${b.x - m}" y="${b.y - m}" width="${b.w + 2 * m}" height="${b.h + 2 * m}" fill="none" stroke="#0b6fe0" stroke-width="${1.6 * k}" stroke-dasharray="${6 * k} ${4 * k}" pointer-events="none"/>`;
+  const al = (x, y, n) => `<circle class="alca" data-al="${n}" cx="${x}" cy="${y}" r="${11 * k}" fill="#fff" stroke="#0b6fe0" stroke-width="${2.4 * k}"/>`;
   if (a.tipo === 'linha' || a.tipo === 'seta') h += al(a.x1, a.y1, 'p1') + al(a.x2, a.y2, 'p2');
   else if (REDIM.has(a.tipo) && !a.giro) h += al(b.x + b.w + m, b.y + b.h + m, 'br') + al(b.x - m, b.y - m, 'tl');
   g.innerHTML = h; return g;
@@ -867,7 +953,7 @@ function mover(e, ov, i) {
   } else if (f === 'retangulo') h = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="none" stroke="${c.cor}" stroke-width="${c.esp}"/>`;
   else if (f === 'elipse') h = `<ellipse cx="${rx + rw / 2}" cy="${ry + rh / 2}" rx="${rw / 2}" ry="${rh / 2}" fill="none" stroke="${c.cor}" stroke-width="${c.esp}"/>`;
   else if (f === 'linha' || f === 'seta') { h = `<line x1="${g.x0}" y1="${g.y0}" x2="${x}" y2="${y}" stroke="${c.cor}" stroke-width="${c.esp}" stroke-linecap="round"/>`; if (f === 'seta' && rw + rh > 4) h += `<polygon points="${pontaSeta(g.x0, g.y0, x, y, c.esp).map(p => p.join(',')).join(' ')}" fill="${c.cor}"/>` }
-  else if (f === 'corrigir' || f === 'apagar' || f === 'texto') h = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${f === 'texto' ? 'none' : '#fff'}" stroke="${f === 'apagar' ? '#dc2626' : '#4f46e5'}" stroke-width="${1.5 / E.escala}" stroke-dasharray="${5 / E.escala} ${3 / E.escala}"/>`;
+  else if (f === 'corrigir' || f === 'apagar' || f === 'texto') h = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${f === 'texto' ? 'none' : '#fff'}" stroke="${f === 'apagar' ? '#dc2626' : '#0b6fe0'}" stroke-width="${1.5 / E.escala}" stroke-dasharray="${5 / E.escala} ${3 / E.escala}"/>`;
   pr.innerHTML = h; ov.append(pr); g.prev = pr;
 }
 async function fim(e, ov, i) {
@@ -1220,7 +1306,8 @@ function opBranco(pos) {
   opPdf('Inserindo…', pdf => { pdf.insertPage(pos, [ref.w, ref.h]) }, an => an.map(a => a.pg >= pos ? {...a, pg: a.pg + 1} : a), pos);
 }
 async function opInserirArquivo(pos) {
-  const fs = await escolherArquivos(true); if (!fs.length) return;
+  const q = await abrirFolha('Inserir arquivo', 'O que você quer colocar no documento?', null, [['Cancelar', null], ['Fotos', 'fotos'], ['PDF', 'pdfs', 'pri']]); if (!q) return;
+  const fs = await escolherArquivos(q); if (!fs.length) return;
   carregando(true, 'Lendo…'); let novo; try { novo = await arquivosParaPdf(fs) } catch (e) { carregando(false); toast('Erro: ' + e.message); return }
   const src = await PDFDocument.load(novo, {ignoreEncryption: true}); const qtd = src.getPageCount();
   opPdf('Inserindo…', async pdf => { const pags = await pdf.copyPages(src, src.getPageIndices()); pags.forEach((p, k) => pdf.insertPage(pos + k, p)) }, an => an.map(a => a.pg >= pos ? {...a, pg: a.pg + qtd} : a), pos);
@@ -1246,7 +1333,7 @@ async function pdfFinal(somente) {
     for (const a of lista) await desenharNoPdf(pdf, pages[i], a, P, ang, F, imgs);
   }
   if (somente) { const out = await PDFDocument.create(); (await out.copyPages(pdf, somente)).forEach(p => out.addPage(p)); return await out.save() }
-  pdf.setProducer('Jota Pdf'); pdf.setModificationDate(new Date());
+  pdf.setProducer('Jota PDF'); pdf.setModificationDate(new Date());
   return await pdf.save();
 }
 async function desenharNoPdf(pdf, page, a, P0, ang0, F, imgs) {
@@ -1305,7 +1392,7 @@ async function desenharNoPdf(pdf, page, a, P0, ang0, F, imgs) {
     }
     case 'nota': {  // comentário de verdade do PDF: abre em qualquer leitor
       const r = ret(a.x, a.y, 24, 24);
-      const anot = pdf.context.obj({Type: 'Annot', Subtype: 'Text', Rect: [r.x, r.y, r.x + r.width, r.y + r.height], Contents: PDFHexString.fromText(a.texto || ''), T: PDFHexString.fromText('Jota Pdf'), Name: 'Comment', C: [cor.red, cor.green, cor.blue], F: 4, M: PDFHexString.fromText(new Date().toISOString())});
+      const anot = pdf.context.obj({Type: 'Annot', Subtype: 'Text', Rect: [r.x, r.y, r.x + r.width, r.y + r.height], Contents: PDFHexString.fromText(a.texto || ''), T: PDFHexString.fromText(AJ.autor || 'Jota PDF'), Name: 'Comment', C: [cor.red, cor.green, cor.blue], F: 4, M: PDFHexString.fromText(new Date().toISOString())});
       page.node.addAnnot(pdf.context.register(anot));
       break;
     }
@@ -1316,8 +1403,8 @@ async function desenharNoPdf(pdf, page, a, P0, ang0, F, imgs) {
    Salvar, compartilhar e projeto
    ========================================================================= */
 function base() { return (E.nome || 'documento').replace(/\.pdf$/i, '') }
-async function entregar(bytes, nome) {
-  const r = await abrirFolha('Pronto!', `${nome} • ${tamTxt(bytes.length)}`, null, [['Salvar no aparelho', 'salvar'], ['Compartilhar', 'comp', 'pri']]);
+async function entregar(bytes, nome, msg) {
+  const r = await abrirFolha('Pronto!', `${nome} • ${tamTxt(bytes.length)}`, msg ? `<p style="margin:0;color:var(--soft)">${msg}</p>` : null, [['Salvar no aparelho', 'salvar'], ['Compartilhar', 'comp', 'pri']]);
   if (r === 'salvar') baixar(bytes, nome); else if (r === 'comp') compartilharBytes(bytes, nome);
 }
 function baixar(bytes, nome) {
@@ -1332,10 +1419,10 @@ async function compartilharBytes(bytes, nome) {
 }
 async function exportar(acao) {
   carregando(true, 'Gerando o PDF…');
-  try { const bytes = await pdfFinal(); carregando(false); const nome = base() + (E.anots.length ? '_editado' : '') + '.pdf'; if (acao === 'comp') await compartilharBytes(bytes, nome); else if (acao === 'salvar') baixar(bytes, nome); else await entregar(bytes, nome) }
+  try { const bytes = await pdfFinal(); carregando(false); const nome = base() + (E.anots.length ? (AJ.sufixo || '') : '') + '.pdf'; if (acao === 'comp') await compartilharBytes(bytes, nome); else if (acao === 'salvar') baixar(bytes, nome); else await entregar(bytes, nome) }
   catch (e) { carregando(false); console.error(e); toast('Erro ao gerar: ' + (e.message || e), 4000) }
 }
-$('#bComp').onclick = () => exportar();
+$('#bComp').onclick = () => exportar(AJ.botaoComp === 'salvar' ? 'salvar' : AJ.botaoComp === 'compartilhar' ? 'comp' : undefined);
 
 let tSalvar = 0;
 function salvarProjeto(agora) { clearTimeout(tSalvar); tSalvar = setTimeout(gravarProjeto, agora ? 0 : 900) }
@@ -1346,7 +1433,7 @@ async function gravarProjeto() {
     if (!mini || E.pagMini !== E.atual) { try { const pg = await E.doc.getPage(1), vp0 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 120 / vp0.width}); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; mini = E.mini = c.toDataURL('image/jpeg', .7); E.pagMini = E.atual } catch (e) {} }
     await BD.put({id: E.id, nome: E.nome, bytes: E.bytes, anots: E.anots, pagina: E.atual, zoom: E.zoom, paginas: E.pags.length, atualizado: Date.now(), mini});
     const todos = (await BD.todos()).sort((a, b) => b.atualizado - a.atualizado);
-    for (const d of todos.slice(12)) await BD.del(d.id);
+    for (const d of todos.slice(Math.max(1, +AJ.maxRecentes || 12))) await BD.del(d.id);
   } catch (e) { console.warn('salvar projeto', e) }
 }
 
@@ -1391,8 +1478,8 @@ $('#bMenu').onclick = async () => {
   d.innerHTML = it('salvar', 'baixar', 'Salvar no aparelho', 'PDF com as marcações, na pasta Downloads') + it('comp', 'compart', 'Compartilhar', 'WhatsApp, e-mail, Drive…') +
     it('lista', 'lista', 'Lista de marcações', `${E.anots.length} no documento`) + it('sumario', 'sumario', 'Sumário do PDF') +
     it('copiar', 'copiar', 'Copiar texto da página', `Página ${E.atual + 1}`) + it('agua', 'agua', "Marca d'água") + it('numero', 'numero', 'Numerar páginas') +
-    it('juntar', 'juntar', 'Juntar com outros PDFs') + it('noturno', 'lua', document.body.classList.contains('noturno') ? 'Desligar modo noturno' : 'Modo noturno', 'Página escura para ler à noite') +
-    it('info', 'info', 'Informações do arquivo') + it('fechar', 'fechardoc', 'Fechar documento');
+    it('juntar', 'juntar', 'Juntar com outros PDFs') + it('noturno', 'lua', AJ.noturno ? 'Desligar modo noturno' : 'Modo noturno', 'Página escura para ler à noite') +
+    it('info', 'info', 'Informações do arquivo') + it('config', 'engrenagem', 'Configurações') + it('fechar', 'fechardoc', 'Fechar documento');
   const p = abrirFolha('Opções', E.nome, d, [['Fechar', null]]);
   d.querySelectorAll('.menu-it').forEach(b => b.onclick = () => fecharFolha(b.dataset.k));
   const k = await p;
@@ -1403,8 +1490,9 @@ $('#bMenu').onclick = async () => {
   else if (k === 'agua') marcaDagua();
   else if (k === 'numero') numerar();
   else if (k === 'juntar') { abrirJuntar('pdf', [{name: E.nome, bytes: await pdfFinal(), type: 'application/pdf', atual: true}]) }
-  else if (k === 'noturno') { document.body.classList.toggle('noturno'); localStorage.setItem('jota-noturno', document.body.classList.contains('noturno') ? '1' : '') }
-  else if (k === 'info') abrirFolha('Informações', '', `<p><b>${esc(E.nome)}</b></p><p>${E.pags.length} página(s) · ${tamTxt(E.bytes.length)}<br>Página 1: ${Math.round(E.pags[0].w * .3528)} × ${Math.round(E.pags[0].h * .3528)} mm<br>${E.anots.length} marcação(ões)</p><p style="color:var(--soft);font-size:13px">As marcações ficam editáveis aqui no Jota Pdf. Ao salvar ou compartilhar, elas são aplicadas no PDF (as notas viram comentários que abrem em qualquer leitor).</p>`, [['OK', null, 'pri']]);
+  else if (k === 'noturno') { AJ.noturno = !AJ.noturno; salvarAj(); aplicarAjustes() }
+  else if (k === 'config') abrirConfig();
+  else if (k === 'info') abrirFolha('Informações', '', `<p><b>${esc(E.nome)}</b></p><p>${E.pags.length} página(s) · ${tamTxt(E.bytes.length)}<br>Página 1: ${Math.round(E.pags[0].w * .3528)} × ${Math.round(E.pags[0].h * .3528)} mm<br>${E.anots.length} marcação(ões)</p><p style="color:var(--soft);font-size:13px">As marcações ficam editáveis aqui no Jota PDF. Ao salvar ou compartilhar, elas são aplicadas no PDF (as notas viram comentários que abrem em qualquer leitor).</p>`, [['OK', null, 'pri']]);
   else if (k === 'fechar') voltarInicio();
 };
 async function listaMarcacoes() {
@@ -1463,41 +1551,136 @@ async function numerar() {
    Juntar PDFs / fotos em PDF
    ========================================================================= */
 let J = [], jModo = 'pdf';
-function escolherArquivos(varios) {
-  return new Promise(ok => { const inp = $(varios ? '#arqVarios' : '#arqPdf'); inp.value = ''; inp.onchange = () => ok([...inp.files]); inp.click() });
+function escolherArquivos(qual) {  // qual: 'pdf' (um), 'pdfs' (vários), 'fotos' (várias)
+  return new Promise(ok => {
+    const inp = $({pdf: '#arqPdf', pdfs: '#arqPdfs', fotos: '#arqFotos'}[qual] || '#arqPdf');
+    inp.value = ''; inp.onchange = () => ok([...inp.files]); inp.oncancel = () => ok([]); inp.click();
+  });
 }
 async function abrirJuntar(modo, iniciais = []) {
   jModo = modo; J = [...iniciais]; mostrarTela('juntar');
   $('#jTitulo').textContent = modo === 'img' ? 'Fotos em PDF' : 'Juntar PDFs';
-  $('#jDica').textContent = modo === 'img' ? 'Escolha as fotos na ordem das páginas. Cada foto vira uma página A4.' : 'Adicione os arquivos na ordem em que devem ficar. Use as setas para mudar a ordem. Fotos também entram.';
+  $('#jDica').textContent = modo === 'img' ? 'Escolha as fotos na ordem das páginas. Cada foto vira uma página.' : 'Adicione os PDFs na ordem em que devem ficar. Use as setas para mudar a ordem. Fotos também podem entrar.';
+  $('#jAddFoto').classList.toggle('pri', modo === 'img'); $('#jAddPdf').hidden = modo === 'img';
   desenharJuntar();
-  if (!J.length) addJuntar();
+  if (!J.length) addJuntar(modo === 'img' ? 'fotos' : 'pdfs');
 }
-async function addJuntar() {
-  const inp = $('#arqVarios'); inp.accept = jModo === 'img' ? 'image/*' : 'application/pdf,.pdf,image/*';
-  const fs = await escolherArquivos(true); inp.accept = 'application/pdf,.pdf,image/*';
-  for (const f of fs) { try { f.bytes = await lerArquivo(f); if (ehPdf(f, f.bytes)) { const d = await PDFDocument.load(f.bytes, {ignoreEncryption: true}); f.pags = d.getPageCount() } else f.pags = 1; J.push(f) } catch (e) { toast('Não deu para ler ' + f.name) } }
-  desenharJuntar();
+async function addJuntar(qual) {
+  const fs = await escolherArquivos(qual);
+  if (!fs.length) return;
+  carregando(true, 'Lendo arquivos…'); let ruins = 0;
+  for (const f of fs) {
+    try {
+      f.bytes = await lerArquivo(f);
+      if (ehPdf(f, f.bytes)) f.pags = await contarPaginas(f);
+      else if ((f.type || '').startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|bmp)$/i.test(f.name)) f.pags = 1;
+      else { ruins++; continue }
+      J.push(f);
+    } catch (e) { console.warn(e); ruins++ }
+  }
+  carregando(false); desenharJuntar();
+  if (ruins) toast(ruins === 1 ? 'Um arquivo não pôde ser lido e ficou de fora.' : ruins + ' arquivos não puderam ser lidos e ficaram de fora.', 3500);
+  else if (J.length === 1 && jModo === 'pdf') toast('Agora adicione o próximo PDF.', 2600);
 }
 function desenharJuntar() {
   const L = $('#jLista');
-  L.innerHTML = J.length ? J.map((f, k) => `<div class="it"><span class="n">${k + 1}</span><span class="tx"><b>${esc(f.name)}</b><small>${f.pags ? f.pags + ' pág. · ' : ''}${tamTxt((f.bytes || []).length || f.size || 0)}</small></span><button class="ib" data-a="s" data-k="${k}" ${k ? '' : 'disabled'}>${ic('esq', 'i" style="transform:rotate(90deg)')}</button><button class="ib" data-a="d" data-k="${k}" ${k < J.length - 1 ? '' : 'disabled'}>${ic('dir', 'i" style="transform:rotate(90deg)')}</button><button class="ib" data-a="x" data-k="${k}">${ic('fechar')}</button></div>`).join('') : '<div class="vazio">Nenhum arquivo ainda.</div>';
+  L.innerHTML = J.length ? J.map((f, k) => { const pdf = ehPdf(f, f.bytes); return `<div class="it"><span class="n">${k + 1}</span><span class="tx"><b>${esc(f.name || (pdf ? 'documento.pdf' : 'foto'))}</b><small>${pdf ? (f.pags || '?') + ' pág.' : 'foto'} · ${tamTxt((f.bytes || []).length || f.size || 0)}${f.raster ? ' · com cadeado: entra como imagem' : ''}${f.atual ? ' · documento aberto' : ''}</small></span><button class="ib" data-a="s" data-k="${k}" ${k ? '' : 'disabled'} title="Subir">${ic('esq', 'i" style="transform:rotate(90deg)')}</button><button class="ib" data-a="d" data-k="${k}" ${k < J.length - 1 ? '' : 'disabled'} title="Descer">${ic('dir', 'i" style="transform:rotate(90deg)')}</button><button class="ib" data-a="x" data-k="${k}" title="Tirar">${ic('fechar')}</button></div>` }).join('') : `<div class="vazio">Nenhum arquivo ainda.<br>Toque em "${jModo === 'img' ? 'Adicionar fotos' : 'Adicionar PDFs'}".</div>`;
   L.querySelectorAll('.ib').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (b.dataset.a === 'x') J.splice(k, 1); else { const t = b.dataset.a === 's' ? k - 1 : k + 1; [J[k], J[t]] = [J[t], J[k]] } desenharJuntar() });
-  const pags = J.reduce((s, f) => s + (f.pags || 1), 0);
-  $('#jFazer').textContent = J.length ? `${jModo === 'img' ? 'Criar PDF' : 'Juntar'} (${pags} pág.)` : (jModo === 'img' ? 'Criar PDF' : 'Juntar');
-  $('#jFazer').disabled = !J.length;
+  const pags = J.reduce((s, f) => s + (f.pags || 1), 0), pronto = jModo === 'img' ? J.length >= 1 : J.length >= 2;
+  $('#jFazer').textContent = jModo === 'img' ? `Criar PDF${J.length ? ` (${pags} pág.)` : ''}` : (J.length >= 2 ? `Juntar ${J.length} arquivos (${pags} pág.)` : 'Adicione pelo menos 2 arquivos');
+  $('#jFazer').disabled = !pronto;
 }
-$('#jAdd').onclick = addJuntar;
+$('#jAddPdf').onclick = () => addJuntar('pdfs');
+$('#jAddFoto').onclick = () => addJuntar('fotos');
 $('#jVoltar').onclick = () => { mostrarTela(E.doc && J.some(f => f.atual) ? 'leitor' : 'inicio') };
 $('#jFazer').onclick = async () => {
   if (!J.length) return; carregando(true, jModo === 'img' ? 'Criando o PDF…' : 'Juntando…');
   try {
     const bytes = await arquivosParaPdf(J);
-    const nome = jModo === 'img' ? 'Fotos ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.pdf' : (J.length === 1 ? J[0].name : 'PDF unido.pdf');
-    J = []; carregando(false); await abrirBytes(bytes, nome, {novo: true});
-    toast(jModo === 'img' ? 'PDF criado! Toque em compartilhar para enviar.' : 'Arquivos juntados! Toque em compartilhar para enviar.', 3500);
-  } catch (e) { carregando(false); toast('Erro: ' + (e.message || e), 4000) }
+    const data = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+    const nome = jModo === 'img' ? `Fotos ${data}.pdf` : (J.length === 1 ? J[0].name : `PDF unido ${data}.pdf`);
+    const n = J.length; J = []; carregando(false); await abrirBytes(bytes, nome, {novo: true});
+    entregar(bytes, nome, jModo === 'img' ? 'O PDF já está aberto aqui. Salve ou envie:' : `${n} arquivos juntados e abertos aqui. Salve ou envie:`);
+  } catch (e) { carregando(false); console.error(e); toast('Não deu para juntar: ' + (e.message || e), 4500) }
 };
+
+/* =========================================================================
+   Configurações
+   ========================================================================= */
+let telaAntesCfg = 'inicio', travaTela = null;
+function temaEscuro() { return AJ.tema === 'escuro' || (AJ.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) }
+function aplicarAjustes() {
+  const r = document.documentElement;
+  r.style.colorScheme = AJ.tema === 'claro' ? 'light' : AJ.tema === 'escuro' ? 'dark' : 'light dark';
+  r.classList.toggle('escuro', temaEscuro());
+  document.querySelector('meta[name=theme-color]').content = temaEscuro() ? '#0b2f57' : '#0a6fe6';
+  document.body.classList.toggle('noturno', !!AJ.noturno);
+  $('#zoomBox').hidden = !AJ.botoesZoom;
+  manterTela();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', aplicarAjustes);
+async function manterTela() {  // não deixa a tela apagar enquanto lê
+  const quer = AJ.telaLigada && $('#t-leitor').classList.contains('on') && !document.hidden && 'wakeLock' in navigator;
+  try {
+    if (quer && !travaTela) { travaTela = await navigator.wakeLock.request('screen'); travaTela.addEventListener('release', () => { travaTela = null }) }
+    else if (!quer && travaTela) { await travaTela.release(); travaTela = null }
+  } catch (e) { travaTela = null }
+}
+document.addEventListener('visibilitychange', manterTela);
+function abrirConfig() {
+  const atual = $$('.tela').find(t => t.classList.contains('on'));
+  if (atual && atual.id !== 't-config') telaAntesCfg = atual.id.slice(2);
+  mostrarTela('config'); montarConfig();
+}
+$('#cfgVoltar').onclick = () => mostrarTela(telaAntesCfg === 'leitor' && !E.doc ? 'inicio' : telaAntesCfg);
+$('#bCfg').onclick = abrirConfig;
+function montarConfig() {
+  const seg = (k, rot, desc, ops) => `<div class="cfg-l col"><span class="tx"><b>${rot}</b>${desc ? `<small>${desc}</small>` : ''}</span><div class="seg" data-k="${k}">${ops.map(([v, t]) => `<button data-v="${v}" class="${String(AJ[k]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+  const tog = (k, rot, desc) => `<div class="cfg-l"><span class="tx"><b>${rot}</b>${desc ? `<small>${desc}</small>` : ''}</span><button class="sw" role="switch" data-k="${k}" aria-checked="${!!AJ[k]}" aria-label="${rot}"></button></div>`;
+  const txt = (k, rot, desc, ph) => `<div class="cfg-l col"><span class="tx"><b>${rot}</b>${desc ? `<small>${desc}</small>` : ''}</span><input type="text" data-k="${k}" value="${esc(AJ[k])}" placeholder="${esc(ph || '')}" maxlength="40"></div>`;
+  const cores = (f, rot, lista) => `<div class="cfg-l col"><span class="tx"><b>${rot}</b></span><div class="cfg-cores" data-f="${f}">${lista.map(c => `<button class="cor ${CFG[f].cor === c ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>`;
+  const bt = (id, rot, desc, cls = '') => `<div class="cfg-l"><span class="tx"><b>${rot}</b>${desc ? `<small>${desc}</small>` : ''}</span><button class="btn ${cls}" id="${id}" style="padding:9px 14px">${cls === 'perigo' ? 'Apagar' : 'OK'}</button></div>`;
+  const g = (t, h) => `<div class="secao">${t}</div><div class="cfg-card">${h}</div>`;
+  $('#cfgCorpo').innerHTML =
+    g('Aparência', seg('tema', 'Tema do app', 'Automático segue o modo claro/escuro do celular.', [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']]) +
+      tog('noturno', 'Páginas escuras (modo noturno)', 'Inverte as cores das páginas para ler no escuro.') +
+      tog('splash', 'Tela de abertura', 'Mostra o logo ao abrir o app.')) +
+    g('Leitura', seg('zoomInicial', 'Tamanho da página ao abrir', '', [['largura', 'Ajustar à largura'], ['pagina', 'Página inteira']]) +
+      tog('retomar', 'Abrir onde parei', 'Nos recentes, volta para a última página lida.') +
+      tog('telaLigada', 'Manter a tela ligada', 'A tela não apaga enquanto um PDF está aberto.') +
+      tog('botoesZoom', 'Botões de zoom na tela', 'Os botões + e − no canto da página.')) +
+    g('Marcações', txt('autor', 'Nome nas notas', 'Aparece como autor dos comentários em outros leitores de PDF.', 'Seu nome') +
+      cores('destaque', 'Cor padrão do destaque', ['#ffe14d', '#7ee787', '#79c0ff', '#ff9bce', '#ffb366', '#c5a3ff']) +
+      cores('caneta', 'Cor padrão da caneta', ['#1e40af', '#111111', '#e53935', '#16a34a', '#8e24aa', '#f59e0b']) +
+      bt('cfgFerr', 'Restaurar ferramentas', 'Volta cores, espessuras e tamanhos de todas as ferramentas ao padrão.')) +
+    g('Salvar e compartilhar', seg('botaoComp', 'Botão compartilhar do topo', '', [['perguntar', 'Perguntar'], ['compartilhar', 'Compartilhar'], ['salvar', 'Salvar']]) +
+      txt('sufixo', 'Final do nome do arquivo editado', 'Ex.: contrato_editado.pdf. Deixe vazio para manter o nome original.', 'sem final')) +
+    g('Fotos em PDF', seg('fotoPagina', 'Tamanho da página', '', [['a4', 'Folha A4'], ['foto', 'Igual à foto']]) +
+      seg('fotoQualidade', 'Qualidade', 'Leve gera arquivos menores para mandar no WhatsApp.', [['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]) +
+      tog('fotoMargem', 'Margem branca em volta', '')) +
+    g('Arquivos no aparelho', seg('maxRecentes', 'Quantos recentes guardar', 'Cada recente guarda o PDF e as marcações.', [[6, '6'], [12, '12'], [24, '24'], [50, '50']]) +
+      bt('cfgRec', 'Limpar recentes', 'Apaga os PDFs guardados no app (os arquivos originais não são afetados).', 'perigo') +
+      bt('cfgTudo', 'Restaurar o app', 'Apaga recentes, assinaturas e configurações.', 'perigo')) +
+    g('Sobre', `<div class="sobre"><img class="ic" src="icon-192.png" alt=""><img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF"><small>Leitor e editor de PDF · versão ${VERSAO}</small><button class="btn" id="cfgAtual">Procurar atualização</button></div>`);
+  const C = $('#cfgCorpo');
+  C.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => { const k = sg.dataset.k; AJ[k] = typeof AJ_PADRAO[k] === 'number' ? +b.dataset.v : b.dataset.v; salvarAj(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); aplicarAjustes(); if (k === 'zoomInicial' && E.doc) layout() }));
+  C.querySelectorAll('.sw').forEach(b => b.onclick = () => { const k = b.dataset.k; AJ[k] = !AJ[k]; b.setAttribute('aria-checked', AJ[k]); salvarAj(); aplicarAjustes() });
+  C.querySelectorAll('input[data-k]').forEach(i => i.oninput = () => { AJ[i.dataset.k] = i.value.trim(); salvarAj() });
+  C.querySelectorAll('.cfg-cores').forEach(cc => cc.querySelectorAll('.cor').forEach(b => b.onclick = () => { CFG[cc.dataset.f].cor = b.dataset.c; salvarCfg(); cc.querySelectorAll('.cor').forEach(x => x.classList.toggle('on', x === b)); toast('Cor padrão salva') }));
+  $('#cfgFerr').onclick = async () => { if (!await confirmar('Restaurar ferramentas?', 'Cores, espessuras e tamanhos voltam ao padrão.', 'Restaurar')) return; const sel = CFG.assinatura.sel; for (const k in PADRAO) CFG[k] = Object.assign({}, PADRAO[k]); CFG.assinatura.sel = sel; salvarCfg(); montarConfig(); toast('Ferramentas restauradas') };
+  $('#cfgRec').onclick = async () => { if (!await confirmar('Limpar recentes?', 'Os PDFs e marcações guardados no app serão apagados.', 'Limpar', 'perigo')) return; for (const d of await BD.todos()) await BD.del(d.id); toast('Recentes apagados') };
+  $('#cfgTudo').onclick = async () => {
+    if (!await confirmar('Restaurar o app?', 'Apaga recentes, assinaturas e todas as configurações deste aparelho. Não dá para desfazer.', 'Apagar tudo', 'perigo')) return;
+    if (E.doc) { E.id = null; E.doc.destroy(); E.doc = null; E.pags = [] }
+    for (const d of await BD.todos()) await BD.del(d.id);
+    ['jota-cfg', 'jota-assin', 'jota-ajustes'].forEach(k => localStorage.removeItem(k)); location.reload();
+  };
+  $('#cfgAtual').onclick = async () => {
+    carregando(true, 'Procurando…');
+    try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); const novo = r && (r.installing || r.waiting); carregando(false); if (novo) { toast('Atualizando…'); setTimeout(() => location.reload(), 1200) } else toast('Você já está com a versão mais nova.') }
+    catch (e) { carregando(false); toast('Sem internet agora. Tente mais tarde.') }
+  };
+}
 
 /* =========================================================================
    Telas e início
@@ -1506,13 +1689,15 @@ function mostrarTela(t) {
   $$('.tela').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   if (t === 'leitor' && E.doc) requestAnimationFrame(() => { const a = E.pags[E.atual] ? {i: E.atual, fx: .5, fy: 0, cx: $('#paginas').clientWidth / 2, cy: 8} : null; layout(); if (a && $('#paginas').scrollTop === 0 && E.atual > 0) aplicarAncora(a) });
   const leitor = t === 'leitor';
-  $('#acoesLeitor').hidden = !leitor; $('#bVoltar').hidden = t === 'inicio';
-  if (t === 'inicio') { $('#tTitulo').textContent = 'Jota Pdf'; $('#tSub').textContent = 'Leitor e editor de PDF'; montarInicio() }
-  else atualizarTopo();
+  $('#acoesLeitor').hidden = !leitor; $('#bVoltar').hidden = t === 'inicio'; $('#bCfg').hidden = t !== 'inicio';
+  if (t !== 'leitor') { $('#tTitulo').innerHTML = '<img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF">'; $('#tSub').textContent = 'Leitor e editor de PDF' }
+  manterTela();
+  if (t === 'inicio') { $('#tTitulo').innerHTML = '<img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF">'; $('#tSub').textContent = 'Leitor e editor de PDF'; montarInicio() }
+  else if (t !== 'config') atualizarTopo();
 }
 function atualizarTopo() { if (!$('#t-leitor').classList.contains('on')) return; $('#tTitulo').textContent = E.nome || 'Documento'; $('#tSub').textContent = `${E.pags.length} página${E.pags.length === 1 ? '' : 's'}${E.anots.length ? ' · ' + E.anots.length + ' marcação(ões)' : ''}` }
 async function voltarInicio() { await gravarProjeto(); selecionar(null); definirFerramenta(null); definirAba('ler'); $('#buscaBar').hidden = true; mostrarTela('inicio') }
-$('#bVoltar').onclick = () => { if ($('#t-paginas').classList.contains('on')) $('#pgVoltar').click(); else if ($('#t-juntar').classList.contains('on')) $('#jVoltar').click(); else voltarInicio() };
+$('#bVoltar').onclick = () => { if ($('#t-config').classList.contains('on')) $('#cfgVoltar').click(); else if ($('#t-paginas').classList.contains('on')) $('#pgVoltar').click(); else if ($('#t-juntar').classList.contains('on')) $('#jVoltar').click(); else voltarInicio() };
 $('#bMarca').onclick = () => { if (!$('#t-inicio').classList.contains('on')) $('#bVoltar').click() };
 const _mudouOrig = mudou;
 mudou = function (p) { _mudouOrig(p); atualizarTopo() };
@@ -1524,11 +1709,11 @@ async function montarInicio() {
   R.innerHTML = docs.length ? docs.map(d => `<div class="rec" data-id="${d.id}" role="button">${d.mini ? `<img src="${d.mini}" alt="">` : '<span class="ph"></span>'}<span class="tx"><b>${esc(d.nome)}</b><small>${d.paginas || '?'} pág. · ${(d.anots || []).length} marcação(ões) · ${new Date(d.atualizado).toLocaleDateString('pt-BR')}</small></span><button class="x" data-x="${d.id}" title="Remover">${ic('fechar')}</button></div>`).join('') : '<div class="vazio">Os PDFs que você abrir aparecem aqui, com as marcações salvas.</div>';
   R.querySelectorAll('.rec').forEach(el => el.onclick = async e => {
     if (e.target.closest('[data-x]')) { await BD.del(e.target.closest('[data-x]').dataset.x); montarInicio(); return }
-    carregando(true, 'Abrindo…'); try { const d = await BD.get(el.dataset.id); await abrirBytes(new Uint8Array(d.bytes), d.nome, {id: d.id, anots: d.anots, pagina: d.pagina, zoom: d.zoom}) } catch (er) { toast('Erro ao abrir: ' + er.message) } finally { carregando(false) }
+    carregando(true, 'Abrindo…'); try { const d = await BD.get(el.dataset.id); await abrirBytes(new Uint8Array(d.bytes), d.nome, {id: d.id, anots: d.anots, pagina: AJ.retomar ? d.pagina : 0, zoom: AJ.retomar ? d.zoom : 1}) } catch (er) { toast('Erro ao abrir: ' + er.message) } finally { carregando(false) }
   });
 }
 $('#bLimparRec').onclick = async () => { if (await confirmar('Limpar recentes?', 'Os arquivos e marcações salvos neste aparelho serão apagados do app.', 'Limpar', 'perigo')) { for (const d of await BD.todos()) await BD.del(d.id); montarInicio() } };
-$('#aAbrir').onclick = async () => { const fs = await escolherArquivos(false); if (fs[0]) abrirArquivo(fs[0]) };
+$('#aAbrir').onclick = async () => { const fs = await escolherArquivos('pdf'); if (fs[0]) abrirArquivo(fs[0]) };
 $('#aJuntar').onclick = () => abrirJuntar('pdf');
 $('#aImagens').onclick = () => abrirJuntar('img');
 $('#aAssin').onclick = gerenciarAssinaturas;
@@ -1543,7 +1728,7 @@ $('#aAjuda').onclick = () => abrirFolha('Como usar', '', `
   <p style="color:var(--soft);font-size:13px">Tudo fica salvo neste aparelho: ao reabrir pelo "Recentes", as marcações continuam editáveis.</p>`, [['Entendi', null, 'pri']]);
 
 /* =========================================================================
-   Arquivos recebidos (compartilhar com o Jota Pdf / abrir com)
+   Arquivos recebidos (compartilhar com o Jota PDF / abrir com)
    ========================================================================= */
 async function arquivosRecebidos() {
   const fs = [];
@@ -1568,9 +1753,9 @@ if ('launchQueue' in window) launchQueue.setConsumer(async p => { const fs = [];
    ========================================================================= */
 (async () => {
   $('#spVer').textContent = 'versão ' + VERSAO; $('#verRod').textContent = VERSAO;
-  if (localStorage.getItem('jota-noturno')) document.body.classList.add('noturno');
+  aplicarAjustes();
   const sai = () => $('#splash').classList.add('out');
-  $('#splash').onclick = sai; setTimeout(sai, 2600);
+  if (!AJ.splash) $('#splash').hidden = true; else { $('#splash').onclick = sai; setTimeout(sai, 2400) }
   montarInicio(); prepararFontes();
   tratarRecebidos(await arquivosRecebidos());
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,6 +1,6 @@
 {
-  "name": "Jota Pdf",
-  "short_name": "Jota Pdf",
+  "name": "Jota PDF",
+  "short_name": "Jota PDF",
   "description": "Leia, marque, assine, edite e junte PDFs",
   "id": "./",
   "start_url": "./index.html",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#4338ca",
+  "theme_color": "#0a6fe6",
   "lang": "pt-BR",
   "categories": ["productivity", "utilities"],
   "icons": [

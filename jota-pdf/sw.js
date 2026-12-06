@@ -1,7 +1,7 @@
-// Jota Pdf: guarda o app no aparelho (funciona sem internet) e recebe arquivos compartilhados.
-const CACHE = 'jota-pdf-1226-01';
+// Jota PDF: guarda o app no aparelho (funciona sem internet) e recebe arquivos compartilhados.
+const CACHE = 'jota-pdf-1226-02';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './apple-touch-icon.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js',
+  './apple-touch-icon.png', './logo-96.png', './palavra.png', './palavra-escura.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js',
   './fonts/barlow-400.woff2', './fonts/barlow-500.woff2', './fonts/barlow-600.woff2', './fonts/barlow-700.woff2',
   './fonts/barlow-condensed-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP))); self.skipWaiting() });
@@ -11,7 +11,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  // "Compartilhar com o Jota Pdf": guarda os arquivos e abre o app
+  // "Compartilhar com o Jota PDF": guarda os arquivos e abre o app
   if (e.request.method === 'POST' && u.pathname.endsWith('/compartilhar')) {
     e.respondWith((async () => {
       const dados = await e.request.formData(), c = await caches.open('jota-compartilhado');
