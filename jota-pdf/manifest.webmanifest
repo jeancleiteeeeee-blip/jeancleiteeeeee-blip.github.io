@@ -1,0 +1,28 @@
+{
+  "name": "Jota Pdf",
+  "short_name": "Jota Pdf",
+  "description": "Leia, marque, assine, edite e junte PDFs",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#4338ca",
+  "lang": "pt-BR",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./compartilhar",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {"files": [{"name": "arquivos", "accept": ["application/pdf", ".pdf", "image/*"]}]}
+  },
+  "file_handlers": [
+    {"action": "./index.html", "accept": {"application/pdf": [".pdf"]}}
+  ]
+}
