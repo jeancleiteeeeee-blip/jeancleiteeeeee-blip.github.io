@@ -34,5 +34,17 @@
         "0F:52:57:CC:82:E7:4D:8B:06:A1:C5:DA:F2:22:92:36:8A:71:E0:75:E4:0B:D6:AA:CA:44:7E:F6:59:50:0E:67"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.jeancleiteeeeee_blip.jotapdf",
+      "sha256_cert_fingerprints": [
+        "E1:D1:05:AC:B0:08:B9:06:80:1C:36:B9:EF:54:C6:61:D8:25:1F:81:BE:C7:85:D7:4E:B6:9C:81:11:59:DC:2C"
+      ]
+    }
   }
 ]
