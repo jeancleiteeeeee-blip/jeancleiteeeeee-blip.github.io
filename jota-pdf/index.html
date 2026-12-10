@@ -214,6 +214,88 @@ body.desenhando .pg svg.ov{touch-action:none}
 .sobre small{color:var(--soft)}
 .ajuda p{margin:0 0 10px}
 @media (min-width:700px){.atalhos{gap:12px}}
+
+/* ---------- abas do início / biblioteca ---------- */
+.abas-ini{display:flex;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 16px}
+.abas-ini button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;border-radius:9px;padding:9px 6px;font-weight:500;font-size:14px;color:var(--soft)}
+.abas-ini button svg.i{width:19px;height:19px}
+.abas-ini button[aria-selected=true]{background:var(--card);color:var(--mag);font-weight:600;box-shadow:0 1px 3px #0f1b2d1f}
+.bib-topo{display:flex;gap:8px;align-items:center}
+.bib-busca{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;color:var(--soft)}
+.bib-busca svg.i{width:19px;height:19px}
+.bib-busca input{flex:1;border:0;background:none;padding:10px 0;outline:none;color:var(--ink);user-select:text;-webkit-user-select:text}
+.bib-topo .btn{padding:10px 12px}.bib-topo .btn svg.i{width:19px;height:19px}
+.bib-filtros{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 4px;padding:0 16px;scrollbar-width:none}
+.bib-filtros::-webkit-scrollbar{display:none}
+.bib-filtros .pill .n{font-size:11.5px;opacity:.7;margin-left:2px}
+.secao select{border:0;background:none;color:var(--mag);font:600 12.5px var(--fonte);text-transform:none;letter-spacing:0;padding:4px 0;max-width:60%}
+.continuar{display:flex;gap:14px;align-items:center;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left}
+.continuar .capa{position:relative;width:58px;height:86px;flex:none;border-radius:4px;overflow:hidden;box-shadow:0 2px 6px #0f1b2d33}
+.continuar .tx{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.continuar small{font-size:11.5px;font-weight:600;color:var(--mag);text-transform:uppercase;letter-spacing:.06em}
+.continuar b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continuar .aut{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continuar>svg.i{color:var(--soft)}
+.barra{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.barra i{display:block;height:100%;background:var(--mag);border-radius:4px}
+.bib-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:16px 12px}
+.livro{display:flex;flex-direction:column;gap:3px;cursor:pointer;outline:none}
+.livro .capa{position:relative;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:var(--chip);box-shadow:0 1px 2px #0f1b2d24,0 4px 10px #0f1b2d1a}
+.livro:active .capa{transform:scale(.97)}
+.capa img{width:100%;height:100%;object-fit:cover;display:block}
+.capa .gerada{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;color:#fff;text-align:left;background-image:linear-gradient(90deg,#0000002e 0 6px,transparent 6px)}
+.capa .gerada b{font:600 13px/1.25 Georgia,serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;padding-left:4px}
+.capa .gerada small{font-size:10.5px;opacity:.8;padding-left:4px}
+.livro .tipo{position:absolute;left:6px;bottom:6px;background:#0f1b2dcc;color:#fff;font-size:9.5px;font-weight:600;letter-spacing:.06em;border-radius:4px;padding:2px 5px}
+.livro .feito{position:absolute;right:6px;bottom:6px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center}
+.livro .feito svg.i{width:13px;height:13px;stroke-width:3}
+.livro .mais{position:absolute;right:2px;top:2px;width:32px;height:32px;border:0;border-radius:50%;background:#0f1b2d8c;color:#fff;display:grid;place-items:center;padding:0}
+.livro .mais svg.i{width:18px;height:18px}
+.livro .barra{margin:4px 0 0;height:3px}
+.livro b{font-weight:500;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.livro small{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bib-vazio{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 20px;border:1px dashed var(--line);border-radius:14px;background:var(--card)}
+.bib-vazio>svg.i{width:40px;height:40px;color:var(--mag)}
+.bib-vazio b{color:var(--ink);font-weight:600}
+.bib-vazio .btn{margin-top:6px}
+.det p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.det p:last-child{border:0}.det span{color:var(--soft)}.det b{font-weight:500;text-align:right}
+
+/* ---------- leitor de livros ---------- */
+body.lendo .top{display:none}
+body.lendo main{height:100dvh}
+#t-livro{--lv-bg:#fff;--lv-fg:#1b1b1b;background:var(--lv-bg);color:var(--lv-fg)}
+#lvArea{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 6px)}
+#t-livro.epub #lvPdf,#t-livro.pdf #lvEpub{display:none}
+#lvEpub{width:100%;height:100%}
+#lvPdf{width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+#lvPdf.largura{align-items:flex-start}
+#lvFolha canvas{display:block;box-shadow:0 1px 6px #0003}
+#t-livro.lv-escuro #lvFolha canvas{box-shadow:none}
+.lv-barra{position:absolute;left:0;right:0;z-index:10;background:light-dark(#fffffff2,#161a21f2);color:var(--ink);backdrop-filter:blur(8px);transition:transform .2s,opacity .2s;opacity:0;pointer-events:none}
+.lv-topo{top:0;display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 4px) 4px 4px;border-bottom:1px solid var(--line);transform:translateY(-100%)}
+.lv-base{bottom:0;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid var(--line);transform:translateY(100%)}
+#t-livro.barras .lv-barra{transform:none;opacity:1;pointer-events:auto}
+.lv-tit{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0 4px;line-height:1.2}
+.lv-tit b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-tit small{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvMarca.on{color:var(--mag)}#lvMarca.on svg.i{fill:currentColor}
+.lv-info{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--soft);margin-bottom:4px}
+.lv-info span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvBarra{width:100%;accent-color:var(--mag)}
+.lv-caps{display:none;gap:8px;margin-top:8px}#t-livro.rolagem .lv-caps{display:flex}.lv-caps .btn{flex:1;padding:8px 6px;font-size:13px}.lv-caps svg.i{width:18px;height:18px}
+.lv-temas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.lv-temas button{border:1px solid #0000001f;border-radius:10px;padding:10px 4px 8px;font:600 18px Georgia,serif;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lv-temas button small{font:500 11.5px var(--fonte)}
+.lv-temas button.on{outline:2px solid var(--mag);outline-offset:1px}
+.lv-op{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.lv-op>span{font-size:12.5px;font-weight:500;color:var(--soft)}
+.lv-tam{display:flex;align-items:center;gap:10px}.lv-tam .btn{flex:1;padding:8px}.lv-tam b{min-width:56px;text-align:center;font-weight:600}
+.lv-nota{color:var(--soft);font-size:12.5px;margin:8px 0 0}
+.lv-lista{max-height:56dvh;overflow:auto}
+.lv-lista>button,.lv-mk>button:first-child{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-weight:500}
+.lv-mk{display:flex;align-items:center}.lv-mk>button:first-child{flex:1}.lv-mk small{display:block;color:var(--soft);font-weight:400;font-size:12px}
+@media (min-width:700px){.bib-grade{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}}
 </style>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf-lib.min.js"></script>
@@ -313,7 +395,7 @@ body.desenhando .pg svg.ov{touch-action:none}
 
 <script>
 'use strict';
-const VERSAO = '1226-03';
+const VERSAO = '1226-04';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const {PDFDocument, rgb, degrees, StandardFonts, BlendMode, LineCapStyle, PDFName, PDFHexString} = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
@@ -354,6 +436,7 @@ const IC = {
   esq: '<path d="M15 18l-6-6 6-6"/>', dir: '<path d="m9 18 6-6-6-6"/>',
   sumario: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   lua: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  livro: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19M9 7h6"/>',
   engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   agua: '<path d="M12 2.7s-6 6.3-6 11.3a6 6 0 0 0 12 0c0-5-6-11.3-6-11.3z"/>',
   numero: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
@@ -399,7 +482,7 @@ function salvarCfg() { localStorage.setItem('jota-cfg', JSON.stringify(CFG)) }
 function carregarJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }
 // Configurações do app (tela Configurações)
 const AJ_PADRAO = {tema: 'auto', noturno: false, zoomInicial: 'largura', retomar: true, telaLigada: false, botoesZoom: true, splash: true,
-  autor: 'Jota PDF', sufixo: '_editado', botaoComp: 'perguntar', fotoPagina: 'a4', fotoMargem: true, fotoQualidade: 'alta', maxRecentes: 12};
+  autor: 'Jota PDF', sufixo: '_editado', botaoComp: 'perguntar', fotoPagina: 'a4', fotoMargem: true, fotoQualidade: 'alta', maxRecentes: 12, inicio: 'docs', pdfRecebido: 'editor'};
 const AJ = Object.assign({}, AJ_PADRAO, carregarJSON('jota-ajustes', {}));
 if (localStorage.getItem('jota-noturno')) { AJ.noturno = true; localStorage.removeItem('jota-noturno') }
 function salvarAj() { localStorage.setItem('jota-ajustes', JSON.stringify(AJ)) }
@@ -447,8 +530,8 @@ async function confirmar(tit, sub, ok = 'Confirmar', cls = 'pri') { return !!awa
    ========================================================================= */
 const BD = {
   db: null,
-  abrir() { return this.db ? Promise.resolve(this.db) : new Promise((ok, erro) => { const r = indexedDB.open('jota-pdf', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs', {keyPath: 'id'}); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => erro(r.error) }) },
-  async op(modo, f) { const db = await this.abrir(); return new Promise((ok, erro) => { const t = db.transaction('docs', modo); const s = t.objectStore('docs'); const r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => erro(t.error) }) },
+  abrir() { return this.db ? Promise.resolve(this.db) : new Promise((ok, erro) => { const r = indexedDB.open('jota-pdf', 2); r.onupgradeneeded = () => { const db = r.result; for (const n of ['docs', 'livros', 'livarq']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath: 'id'}) }; r.onsuccess = () => ok(this.db = r.result); r.onerror = () => erro(r.error) }) },
+  async op(modo, f, loja = 'docs') { const db = await this.abrir(); return new Promise((ok, erro) => { const t = db.transaction(loja, modo); const s = t.objectStore(loja); const r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => erro(t.error) }) },
   put(o) { return this.op('readwrite', s => s.put(o)) }, get(id) { return this.op('readonly', s => s.get(id)) },
   todos() { return this.op('readonly', s => s.getAll()) }, del(id) { return this.op('readwrite', s => s.delete(id)) },
 };
@@ -509,7 +592,7 @@ async function imagemParaJpeg(file) {
 async function arquivosParaPdf(arquivos) {  // PDFs e imagens -> um PDF
   const out = await PDFDocument.create();
   for (const f of arquivos) {
-    const b = f.bytes || await lerArquivo(f);
+    const b = f.bytes instanceof Uint8Array ? f.bytes : await lerArquivo(f);
     if (ehPdf(f, b)) {
       let copiado = false;
       if (!f.raster) {
@@ -1509,7 +1592,7 @@ $('#bMenu').onclick = async () => {
   d.innerHTML = it('salvar', 'baixar', 'Salvar no aparelho', 'PDF com as marcações, na pasta Downloads') + it('comp', 'compart', 'Compartilhar', 'WhatsApp, e-mail, Drive…') +
     it('lista', 'lista', 'Lista de marcações', `${E.anots.length} no documento`) + it('sumario', 'sumario', 'Sumário do PDF') +
     it('copiar', 'copiar', 'Copiar texto da página', `Página ${E.atual + 1}`) + it('agua', 'agua', "Marca d'água") + it('numero', 'numero', 'Numerar páginas') +
-    it('juntar', 'juntar', 'Juntar com outros PDFs') + it('noturno', 'lua', AJ.noturno ? 'Desligar modo noturno' : 'Modo noturno', 'Página escura para ler à noite') +
+    it('livro', 'livro', 'Ler no modo livro', 'Páginas viradas, temas de leitura, na Biblioteca') + it('juntar', 'juntar', 'Juntar com outros PDFs') + it('noturno', 'lua', AJ.noturno ? 'Desligar modo noturno' : 'Modo noturno', 'Página escura para ler à noite') +
     it('info', 'info', 'Informações do arquivo') + it('config', 'engrenagem', 'Configurações') + it('fechar', 'fechardoc', 'Fechar documento');
   const p = abrirFolha('Opções', E.nome, d, [['Fechar', null]]);
   d.querySelectorAll('.menu-it').forEach(b => b.onclick = () => fecharFolha(b.dataset.k));
@@ -1523,6 +1606,7 @@ $('#bMenu').onclick = async () => {
   else if (k === 'juntar') { abrirJuntar('pdf', [{name: E.nome, bytes: await pdfFinal(), type: 'application/pdf', atual: true}]) }
   else if (k === 'noturno') { AJ.noturno = !AJ.noturno; salvarAj(); aplicarAjustes() }
   else if (k === 'config') abrirConfig();
+  else if (k === 'livro') LIVROS.lerDocumentoAtual();
   else if (k === 'info') abrirFolha('Informações', '', `<p><b>${esc(E.nome)}</b></p><p>${E.pags.length} página(s) · ${tamTxt(E.bytes.length)}<br>Página 1: ${Math.round(E.pags[0].w * .3528)} × ${Math.round(E.pags[0].h * .3528)} mm<br>${E.anots.length} marcação(ões)</p><p style="color:var(--soft);font-size:13px">As marcações ficam editáveis aqui no Jota PDF. Ao salvar ou compartilhar, elas são aplicadas no PDF (as notas viram comentários que abrem em qualquer leitor).</p>`, [['OK', null, 'pri']]);
   else if (k === 'fechar') voltarInicio();
 };
@@ -1651,7 +1735,7 @@ function aplicarAjustes() {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', aplicarAjustes);
 async function manterTela() {  // não deixa a tela apagar enquanto lê
-  const quer = AJ.telaLigada && $('#t-leitor').classList.contains('on') && !document.hidden && 'wakeLock' in navigator;
+  const quer = AJ.telaLigada && ($('#t-leitor').classList.contains('on') || !!$('#t-livro.on')) && !document.hidden && 'wakeLock' in navigator;
   try {
     if (quer && !travaTela) { travaTela = await navigator.wakeLock.request('screen'); travaTela.addEventListener('release', () => { travaTela = null }) }
     else if (!quer && travaTela) { await travaTela.release(); travaTela = null }
@@ -1684,6 +1768,8 @@ function montarConfig() {
       cores('destaque', 'Cor padrão do destaque', ['#ffe14d', '#7ee787', '#79c0ff', '#ff9bce', '#ffb366', '#c5a3ff']) +
       cores('caneta', 'Cor padrão da caneta', ['#1e40af', '#111111', '#e53935', '#16a34a', '#8e24aa', '#f59e0b']) +
       bt('cfgFerr', 'Restaurar ferramentas', 'Volta cores, espessuras e tamanhos de todas as ferramentas ao padrão.')) +
+    g('Biblioteca e leitura', seg('inicio', 'Abrir o app em', 'Biblioteca deixa o Jota PDF como leitor de livros.', [['docs', 'Documentos'], ['bib', 'Biblioteca']]) +
+      seg('pdfRecebido', 'PDF vindo de outro app abre no', '', [['editor', 'Editor'], ['leitor', 'Leitor de livros']])) +
     g('Salvar e compartilhar', seg('botaoComp', 'Botão compartilhar do topo', '', [['perguntar', 'Perguntar'], ['compartilhar', 'Compartilhar'], ['salvar', 'Salvar']]) +
       txt('sufixo', 'Final do nome do arquivo editado', 'Ex.: contrato_editado.pdf. Deixe vazio para manter o nome original.', 'sem final')) +
     g('Fotos em PDF', seg('fotoPagina', 'Tamanho da página', '', [['a4', 'Folha A4'], ['foto', 'Igual à foto']]) +
@@ -1717,6 +1803,7 @@ function montarConfig() {
    Telas e início
    ========================================================================= */
 function mostrarTela(t) {
+  document.body.classList.toggle('lendo', t === 'livro');
   $$('.tela').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   if (t === 'leitor' && E.doc) requestAnimationFrame(() => { const a = E.pags[E.atual] ? {i: E.atual, fx: .5, fy: 0, cx: $('#paginas').clientWidth / 2, cy: 8} : null; layout(); if (a && $('#paginas').scrollTop === 0 && E.atual > 0) aplicarAncora(a) });
   const leitor = t === 'leitor';
@@ -1774,6 +1861,7 @@ async function arquivosRecebidos() {
 }
 async function tratarRecebidos(fs) {
   if (!fs.length) return;
+  if (await LIVROS.receber(fs)) return;
   if (fs.length === 1) abrirArquivo(fs[0]);
   else { for (const f of fs) { f.bytes = await lerArquivo(f); f.pags = ehPdf(f, f.bytes) ? (await PDFDocument.load(f.bytes, {ignoreEncryption: true})).getPageCount() : 1 } abrirJuntar(fs.every(f => !ehPdf(f, f.bytes)) ? 'img' : 'pdf', fs) }
 }
@@ -1810,5 +1898,6 @@ if ('launchQueue' in window) launchQueue.setConsumer(async p => { const fs = [];
   });
 })();
 </script>
+<script src="livros.js"></script>
 </body>
 </html>

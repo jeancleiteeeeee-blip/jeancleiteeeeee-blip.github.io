@@ -20,9 +20,9 @@
     "action": "./compartilhar",
     "method": "POST",
     "enctype": "multipart/form-data",
-    "params": {"files": [{"name": "arquivos", "accept": ["application/pdf", ".pdf", "image/*"]}]}
+    "params": {"files": [{"name": "arquivos", "accept": ["application/pdf", ".pdf", "application/epub+zip", ".epub", "image/*"]}]}
   },
   "file_handlers": [
-    {"action": "./index.html", "accept": {"application/pdf": [".pdf"]}}
+    {"action": "./index.html", "accept": {"application/pdf": [".pdf"], "application/epub+zip": [".epub"]}}
   ]
 }
