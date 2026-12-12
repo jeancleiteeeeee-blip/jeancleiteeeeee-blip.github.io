@@ -211,6 +211,17 @@ details.hr[open] summary::after{content:"−"}
 .gps i{width:9px;height:9px;border-radius:50%;background:var(--soft)}
 .gps.on i{background:var(--ok);box-shadow:0 0 0 3px #10966e33}.gps.bad i{background:var(--red)}
 .me-ar{width:34px;height:34px;transition:transform .4s}
+.ret{position:fixed;inset:0;z-index:2100;display:grid;place-items:end center;background:#1d233066;padding:12px;animation:rise .25s ease-out}
+.ret-in{width:min(560px,100%);max-height:calc(100dvh - 24px);margin-bottom:env(safe-area-inset-bottom);overflow:auto;background:var(--panel);border-radius:20px;padding:18px;box-shadow:0 10px 30px #0005}
+.ret-in .badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#fff;background:var(--grad);border-radius:999px;padding:4px 12px;font-size:.8rem}
+.ret-in h3{margin:10px 0 2px;font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.ret-in>p{margin:0 0 12px;color:var(--soft);font-size:.88rem}
+.ret-l{display:grid;gap:8px}
+.ret-l button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel)}
+.ret-l button:first-child{border-color:var(--acc);background:var(--sea)}
+.ret-l b{display:block;font-weight:700;line-height:1.3}.ret-l small{display:block;color:var(--soft);font-size:.8rem}
+.ret-l .go{font-size:1.4rem;color:var(--acc2)}
+.ret-x{width:100%;margin-top:10px;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);font-weight:800}
 </style>
 <div class="drive hidden" id="drive" role="dialog" aria-label="Seguir itinerário">
   <div class="dv-map" id="dvMapBox">
@@ -225,6 +236,7 @@ details.hr[open] summary::after{content:"−"}
     <div class="dv-nav"><button id="dvPrev">‹ Ponto anterior</button><button class="go" id="dvGo">Próximo ponto ›</button>
       <button id="dvGpsBtn">📍 Ligar GPS</button><a id="dvMaps" target="_blank" rel="noopener">Seguir no Google Maps</a></div>
   </div>
+    <div class="ret hidden" id="ret" role="dialog" aria-label="Escolher trajeto da volta"><div class="ret-in"><span class="badge">🏁 Ponto final</span><h3>Qual trajeto fazer agora?</h3><p id="retP"></p><div class="ret-l" id="retL"></div><button class="ret-x" id="retX">Encerrar viagem</button></div></div>
 </div>
 
 <script>
@@ -448,7 +460,7 @@ function openDrive(){
   keepAwake();renderDrive();history.pushState({drive:1},'',location.hash);F.pushed=true;
   if(store.get('gps')==='1')startGps();
 }
-function closeDrive(){F.on=false;F.pushed=false;if(APP)try{APP.keepScreenOn(false)}catch(e){}stopGps();if(F.map){F.map.m.remove();F.map=null}$('#drive').classList.add('hidden');document.body.style.overflow='';try{F.lock&&F.lock.release()}catch(e){}F.lock=null}
+function closeDrive(){$('#ret').classList.add('hidden');F.on=false;F.pushed=false;if(APP)try{APP.keepScreenOn(false)}catch(e){}stopGps();if(F.map){F.map.m.remove();F.map=null}$('#drive').classList.add('hidden');document.body.style.overflow='';try{F.lock&&F.lock.release()}catch(e){}F.lock=null}
 const userClose=()=>{if(F.pushed)history.back();else closeDrive()};
 async function keepAwake(){if(APP){try{APP.keepScreenOn(true)}catch(e){}return}try{if('wakeLock' in navigator)F.lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(F.on&&document.visibilityState==='visible')keepAwake()});
@@ -487,14 +499,14 @@ function renderDrive(){
   $('#dvNow').textContent=nm(i);
   $('#dvNext').innerHTML=(F.gps?`faltam <b>${km(dist)}</b>`:`<b>${km(dist)}</b> depois do ponto ${i}`)+(i<n-1?` · depois: ${esc(nm(i+1))}`:' · fim do trajeto');
   $('#dvBar').style.width=(100*F.s/g.len)+'%';
-  $('#dvPrev').disabled=i<=1;$('#dvGo').textContent=i<n-1?'Próximo ponto ›':'Concluir';
+  $('#dvPrev').disabled=i<=1;$('#dvGo').textContent=i<n-1?'Próximo ponto ›':'Ponto final ›';
   const tb=$('#dvTurn');
   if(F.gps&&F.gps.d>70){tb.className='dv-turn off';$('#dvAr').textContent='⚠';$('#dvTurnT').textContent='Fora do itinerário';$('#dvTurnD').textContent=`a ${km(F.gps.d)} da rota — volte para o trajeto laranja`}
   else{const t=g.turns.find(t=>t.s>F.s+8);tb.className='dv-turn';
     if(t&&t.s-F.s<1500){const [a,txt]=turnTxt(t.d),dd=t.s-F.s;$('#dvAr').textContent=a;$('#dvTurnT').textContent=txt;$('#dvTurnD').textContent='em '+km(dd);
       if(F.gps){const key=Math.round(t.s);if(dd<=200&&dd>60&&!F.said[key+'a']){F.said[key+'a']=1;say(`Em ${fala(dd)}, ${txt.toLowerCase()}`)}else if(dd<=60&&!F.said[key+'b']){F.said[key+'b']=F.said[key+'a']=1;say(txt)}}}
     else{$('#dvAr').textContent='↑';$('#dvTurnT').textContent='Siga em frente';$('#dvTurnD').textContent=t?'por '+km(t.s-F.s):'até o fim do trajeto'}}
-  if(F.gps&&i===n-1&&dist<40&&!F.said.fim){F.said.fim=1;say('Fim do trajeto.')}
+  if(F.gps&&i===n-1&&dist<40&&!F.said.fim){F.said.fim=1;say('Ponto final. Escolha o trajeto para continuar.');showReturn()}
   $('#dvMaps').href=gmUrl(g,F.s,Math.min(g.len,F.s+1500),!!F.gps);
   const [,sla,slo]=D.S[P.st[i]],c=F.me||ll(g.at(F.s));
   if(F.map){F.map.sel(i);const m=F.map.m;
@@ -505,9 +517,30 @@ function renderDrive(){
   else{const s=$('#dvsvg');if(s){const mla=(c[0]+sla)/2,mlo=(c[1]+slo)/2,h=Math.max(.0035,Math.abs(c[0]-sla)*.8,Math.abs(c[1]-slo)*.8);
     svgDraw(s,P,{sel:P.st[i],me:c,hd:F.hd,view:[mla-h,mla+h,mlo-h,mlo+h],noLabels:true})}}
 }
+function showReturn(){
+  const Ln=LINES[S.line],V=Ln.vars[S.vk],P=D.P[V.p],end=D.S[P.st.at(-1)],eq=xy(end[1],end[2]);
+  let opts=Object.values(Ln.vars).filter(v=>v.d!==V.d);if(!opts.length)opts=Object.values(Ln.vars).filter(v=>v!==V);
+  opts=opts.map(v=>{const f=D.S[D.P[v.p].st[0]],q=xy(f[1],f[2]);return {v,dist:Math.hypot(q[0]-eq[0],q[1]-eq[1])}})
+    .sort((a,b)=>(a.dist>300)-(b.dist>300)||(b.v.main?1:0)-(a.v.main?1:0)||b.v.trips.length-a.v.trips.length||a.dist-b.dist);
+  $('#retP').textContent=`Você chegou em ${end[0]}. Escolha o trajeto da ${opts[0]&&opts[0].v.d!==V.d?(V.d?'ida':'volta'):'próxima viagem'}:`;
+  $('#retL').innerHTML=opts.map(({v,dist})=>`<button data-ret="${esc(v.k)}"><span><b>${v.d?'Volta':'Ida'} · ${esc(v.label)}${v.main?'<span class="tag">Principal</span>':''}</b><small>${esc(v.from)} → ${esc(v.to)}${dist>150?' · começa a '+km(dist)+' daqui':' · começa aqui'}</small></span><span class="go">›</span></button>`).join('')||'<p class="note">Não há outro trajeto cadastrado para esta linha.</p>';
+  $('#ret').classList.remove('hidden');
+}
+function switchDrive(vk){
+  const V=LINES[S.line].vars[vk];S.vk=vk;S.dir=V.d;S.stop=null;store.set('vk-'+S.line,vk);
+  $('#ret').classList.add('hidden');
+  if(F.map){F.map.m.remove();F.map=null}F.meMk=null;F.acc=null;F.cur=1;F.seg=0;F.said={};F.auto=true;F.gps=F.gps?{...F.gps,fresh:1}:null;
+  const P=fP(),box=$('#dvMapBox');geo(P.i);box.querySelectorAll('.lm,svg#dvsvg').forEach(e=>e.remove());
+  if(useLeaf()){F.map=leafRoute(box,P);F.map.m.on('dragstart',()=>F.auto=false)}else{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='dvsvg';box.prepend(s)}
+  if(F.gps){F.gps=null;F.me=null}
+  renderDrive();renderLine();
+  say(`Iniciando ${V.d?'volta':'ida'}: ${V.label}. Próximo ponto: ${D.S[P.st[1]][0]}`);
+}
+$('#retL').onclick=e=>{const b=e.target.closest('[data-ret]');if(b)switchDrive(b.dataset.ret)};
+$('#retX').onclick=()=>{$('#ret').classList.add('hidden');userClose()};
 $('#dvX').onclick=userClose;
 $('#dvPrev').onclick=()=>{if(F.cur>1){if(F.gps)stopGps();F.cur--;F.auto=true;renderDrive()}};
-$('#dvGo').onclick=()=>{const n=fP().st.length;if(F.cur<n-1){if(F.gps)stopGps();F.cur++;F.auto=true;renderDrive()}else userClose()};
+$('#dvGo').onclick=()=>{const n=fP().st.length;if(F.cur<n-1){if(F.gps)stopGps();F.cur++;F.auto=true;renderDrive()}else showReturn()};
 $('#dvGpsBtn').onclick=()=>{if(F.watch!=null){stopGps();store.set('gps','0');renderDrive()}else{F.auto=true;startGps()}};
 $('#dvCenter').onclick=()=>{F.auto=true;renderDrive()};
 addEventListener('keydown',e=>{if(!F.on)return;if(e.key==='ArrowRight')$('#dvGo').click();if(e.key==='ArrowLeft')$('#dvPrev').click();if(e.key==='Escape')userClose()});

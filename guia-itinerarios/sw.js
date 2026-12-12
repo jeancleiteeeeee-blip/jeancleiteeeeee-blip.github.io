@@ -1,5 +1,5 @@
 // Guia de Linhas Pinda: guarda o app e as linhas no aparelho para abrir mesmo sem internet.
-const CACHE='guia-itinerarios-v4';
+const CACHE='guia-itinerarios-v5';
 const SHELL=['./','./index.html','./data.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('guia-itinerarios')&&x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
