@@ -554,4 +554,5 @@
   window.LIVROS = {adicionar, abrir, receber, lerDocumentoAtual, montarBiblioteca, trocarAba, ehEpub, estado: () => ({pct: LV.pct, cfi: LV.cfi, locs: LV.locs, concluido: LV.rec && LV.rec.concluido})};
   prepararInicio();
   if (AJ.inicio === 'bib') trocarAba('bib');
+  dispatchEvent(new Event('livros-pronto'));
 })();

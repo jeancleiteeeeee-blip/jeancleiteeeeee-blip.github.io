@@ -398,7 +398,7 @@ body.lendo main{height:100dvh}
 
 <script>
 'use strict';
-const VERSAO = '1226-05';
+const VERSAO = '1226-06';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const {PDFDocument, rgb, degrees, StandardFonts, BlendMode, LineCapStyle, PDFName, PDFHexString} = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
@@ -1884,13 +1884,28 @@ async function arquivosRecebidos() {
   }
   return fs;
 }
+// A Biblioteca (livros.js) carrega depois desta parte; um arquivo vindo de outro app pode chegar antes.
+function livrosPronto() {
+  if (window.LIVROS || window.LIVROS_FALHOU) return Promise.resolve(window.LIVROS || null);
+  return new Promise(ok => { const t = setTimeout(() => ok(window.LIVROS || null), 12000); addEventListener('livros-pronto', () => { clearTimeout(t); ok(window.LIVROS) }, {once: true}) });
+}
 async function tratarRecebidos(fs) {
-  if (!fs.length) return;
-  if (await LIVROS.receber(fs)) return;
-  if (fs.length === 1) abrirArquivo(fs[0]);
+  if (!fs || !fs.length) return;
+  try {
+    const L = await livrosPronto();
+    if (L && await L.receber(fs)) return;
+  } catch (e) { console.warn('biblioteca', e) }
+  try { await tratarRecebidosPdf(fs) }
+  catch (e) { console.error(e); carregando(false); toast('Não foi possível abrir o arquivo: ' + (e.message || e), 5000) }
+}
+async function tratarRecebidosPdf(fs) {
+  if (fs.length === 1) await abrirArquivo(fs[0]);
   else { for (const f of fs) { f.bytes = await lerArquivo(f); f.pags = ehPdf(f, f.bytes) ? (await PDFDocument.load(f.bytes, {ignoreEncryption: true})).getPageCount() : 1 } abrirJuntar(fs.every(f => !ehPdf(f, f.bytes)) ? 'img' : 'pdf', fs) }
 }
-if ('launchQueue' in window) launchQueue.setConsumer(async p => { const fs = []; for (const h of p.files || []) fs.push(await h.getFile()); tratarRecebidos(fs) });
+if ('launchQueue' in window) launchQueue.setConsumer(async p => {
+  try { const fs = []; for (const h of p.files || []) fs.push(await h.getFile()); await tratarRecebidos(fs) }
+  catch (e) { console.error(e); carregando(false); toast('Não foi possível abrir o arquivo: ' + (e.message || e), 5000) }
+});
 
 /* =========================================================================
    Início do app
@@ -1923,6 +1938,6 @@ if ('launchQueue' in window) launchQueue.setConsumer(async p => { const fs = [];
   });
 })();
 </script>
-<script src="livros.js"></script>
+<script src="livros.js" onerror="window.LIVROS_FALHOU = true; dispatchEvent(new Event('livros-pronto'))"></script>
 </body>
 </html>
