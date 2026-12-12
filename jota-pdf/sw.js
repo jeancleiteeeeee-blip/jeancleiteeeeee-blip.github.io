@@ -1,5 +1,5 @@
 // Jota PDF: guarda o app no aparelho (funciona sem internet) e recebe arquivos compartilhados.
-const CACHE = 'jota-pdf-1226-04';
+const CACHE = 'jota-pdf-1226-05';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './apple-touch-icon.png', './logo-96.png', './palavra.png', './palavra-escura.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js', './lib/jszip.min.js', './lib/epub.min.js', './livros.js',
   './fonts/barlow-400.woff2', './fonts/barlow-500.woff2', './fonts/barlow-600.woff2', './fonts/barlow-700.woff2',
@@ -28,5 +28,12 @@ self.addEventListener('fetch', e => {
   // bibliotecas e fontes: do aparelho primeiro; a tela do app: da internet primeiro (pega atualizações)
   const fixo = /\/(lib|fonts)\//.test(u.pathname) || /\.png$/.test(u.pathname);
   if (fixo) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(x => { const c = x.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return x })));
-  else e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r }).catch(() => caches.match(e.request, {ignoreSearch: true})));
+  // sem o atraso de cache do navegador (no GitHub chega a 10 min), para a versão nova chegar na hora
+  else e.respondWith(fetch(u.href, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)) } return r }).catch(() => caches.match(e.request, {ignoreSearch: true})));
+});
+// Uma janela nova pediu: recarrega as outras janelas do app (versões antigas abertas em segundo plano)
+self.addEventListener('message', e => {
+  if (!e.data || e.data.tipo !== 'recarregar-outros') return;
+  const origem = e.source && e.source.id;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => Promise.all(cs.filter(c => c.id !== origem).map(c => c.navigate(c.url).catch(() => {})))));
 });

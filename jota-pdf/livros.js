@@ -32,8 +32,10 @@
   };
   const svg = (n, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${SVG[n]}</svg>`;
   const toAB = b => (b instanceof ArrayBuffer ? b : b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-  const ehEpub = (f, b) => /\.epub$/i.test(f.name || '') || f.type === 'application/epub+zip' ||
-    (b && b[0] === 0x50 && b[1] === 0x4b && new TextDecoder().decode(b.subarray(30, 58)) === 'mimetypeapplication/epub+zip');
+  const ehZip = b => !!(b && b.length > 30 && b[0] === 0x50 && b[1] === 0x4b);
+  const ehEpub = (f, b) => ehZip(b) && (/\.epub$/i.test(f.name || '') || f.type === 'application/epub+zip' || new TextDecoder().decode(b.subarray(30, 58)) === 'mimetypeapplication/epub+zip');
+  // nada pode deixar o app esperando para sempre (arquivo corrompido, livro malformado)
+  const comPrazo = (p, ms, msg) => Promise.race([p, new Promise((_, erro) => setTimeout(() => erro(new Error(msg)), ms))]);
   const semExt = n => String(n || 'Sem título').replace(/\.(pdf|epub)$/i, '').replace(/[_]+/g, ' ').trim();
 
   // ---------------------------------------------------------------- epub.js sob demanda
@@ -66,13 +68,14 @@
   }
   async function metaEpub(b) {
     await carregarEpub();
+    if (!ehZip(b)) throw new Error('arquivo EPUB inválido');
     const book = ePub(toAB(b.slice()));
     try {
-      await book.ready;
+      await comPrazo(book.ready, 20000, 'o livro está corrompido ou é muito pesado');
       const md = book.packaging && book.packaging.metadata || {};
       let capa = null;
       try {
-        const url = await book.coverUrl();
+        const url = await comPrazo(book.coverUrl(), 8000, 'capa');
         if (url) {
           const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = url });
           capa = miniatura(img, img.naturalWidth, img.naturalHeight);
@@ -90,7 +93,7 @@
     for (const f of fs) {
       try {
         const b = f.bytes instanceof Uint8Array ? f.bytes : await lerArquivo(f);
-        const tipo = ehEpub(f, b) ? 'epub' : ehPdf(f, b) ? 'pdf' : null;
+        const tipo = ehEpub(f, b) ? 'epub' : (ehPdf(f, b) && new TextDecoder('latin1').decode(b.subarray(0, 1024)).includes('%PDF')) ? 'pdf' : null;
         if (!tipo) { ruim++; continue }
         const chave = (f.name || '') + ':' + b.length;
         const dup = existentes.find(x => x.chave === chave);
@@ -134,7 +137,7 @@
     wrap.prepend(abas, docs, bib); wrap.append(rod);
     abas.querySelectorAll('button').forEach(b => b.onclick = () => trocarAba(b.dataset.v));
     bib.innerHTML = `
-      <div class="bib-topo"><label class="bib-busca">${svg('busca')}<input id="bibBusca" type="search" placeholder="Buscar por título ou autor" enterkeyhint="search"></label>
+      <div class="bib-topo"><label class="bib-busca">${svg('busca')}<input id="bibBusca" type="search" placeholder="Buscar livros" enterkeyhint="search"></label>
         <button class="btn pri" id="bibAdd">${svg('mais')}Adicionar</button></div>
       <div class="bib-filtros" id="bibFiltros"></div>
       <div id="bibContinuar"></div>
@@ -361,7 +364,7 @@
 
   // ------------------------------- PDF em páginas
   async function abrirPdf(bytes) {
-    LV.pdf = await pdfjsLib.getDocument({data: new Uint8Array(bytes).slice(), isEvalSupported: false}).promise;
+    LV.pdf = await comPrazo(pdfjsLib.getDocument({data: new Uint8Array(bytes).slice(), isEvalSupported: false}).promise, 30000, 'o PDF está corrompido ou é muito pesado');
     LV.total = LV.pdf.numPages; LV.pag = Math.max(0, Math.min(LV.total - 1, +LV.rec.pos || 0));
     $('#lvPdf').classList.toggle('largura', AJ.leitura.pdfAjuste === 'largura');
     await desenharPdf();
@@ -432,10 +435,10 @@
     rend.on('touchstart', e => { const t = e.changedTouches[0]; LV.swipe = {x: t.screenX, y: t.screenY, t: Date.now()} });
     rend.on('touchend', e => { const t = e.changedTouches[0]; fimSwipe(t.screenX, t.screenY) });
     rend.on('keyup', e => { if (e.key === 'ArrowRight') proxima(); else if (e.key === 'ArrowLeft') anterior() });
-    await book.ready;
-    try { LV.toc = (await book.loaded.navigation).toc || [] } catch (e) { LV.toc = [] }
+    await comPrazo(book.ready, 25000, 'o livro está corrompido ou é muito pesado');
+    try { LV.toc = (await comPrazo(book.loaded.navigation, 8000, 'sumário')).toc || [] } catch (e) { LV.toc = [] }
     let inicio = LV.rec.pos || undefined;
-    try { await rend.display(inicio) } catch (e) { console.warn('posição salva inválida', e); await rend.display() }
+    try { await comPrazo(rend.display(inicio), 20000, 'posição') } catch (e) { console.warn('posição salva inválida', e); await comPrazo(rend.display(), 20000, 'não foi possível mostrar o livro') }
     // posições do livro (para porcentagem e barra): usa as guardadas ou calcula uma vez
     const json = LV.rec.locsJson;
     const pronto = () => { LV.locs = true; if (LV.cfi) LV.pct = book.locations.percentageFromCfi(LV.cfi) || 0; mostrarProgresso() };

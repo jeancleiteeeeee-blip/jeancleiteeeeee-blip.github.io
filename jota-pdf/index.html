@@ -45,6 +45,9 @@ html.escuro .sp-in img.sp-wm{content:url(palavra-escura.png)}
 .top{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 4px 0 8px;display:flex;align-items:center;gap:2px;background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:30}
 .brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0 4px;min-height:44px;flex:1;text-align:left;overflow:hidden}
 .brand img{width:32px;height:32px;flex:none}
+body[data-tela=leitor] .brand>img{display:none}
+body[data-tela=leitor] .top .ib{width:40px}
+body[data-tela=leitor] .brand{padding-left:2px}
 .brand img.wm{width:auto;height:20px;margin:2px 0 1px}
 .wm-e{display:none}html.escuro .wm-c{display:none}html.escuro .wm-e{display:inline}
 .brand .tt{display:flex;flex-direction:column;overflow:hidden;line-height:1.15}
@@ -69,7 +72,7 @@ main{position:relative;height:calc(100dvh - 56px - env(safe-area-inset-top))}
 .cta .tx{flex:1}
 .cta:active{filter:brightness(.94)}
 .atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 6px}
-.at{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
+.at{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .at .icb{width:40px;height:40px;border-radius:11px;background:var(--magt);color:var(--mag);display:grid;place-items:center}
 .at:active{background:var(--chip)}
 .secao{font:600 12px var(--fonte);letter-spacing:.07em;color:var(--soft);margin:20px 4px 8px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
@@ -395,7 +398,7 @@ body.lendo main{height:100dvh}
 
 <script>
 'use strict';
-const VERSAO = '1226-04';
+const VERSAO = '1226-05';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const {PDFDocument, rgb, degrees, StandardFonts, BlendMode, LineCapStyle, PDFName, PDFHexString} = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
@@ -530,7 +533,28 @@ async function confirmar(tit, sub, ok = 'Confirmar', cls = 'pri') { return !!awa
    ========================================================================= */
 const BD = {
   db: null,
-  abrir() { return this.db ? Promise.resolve(this.db) : new Promise((ok, erro) => { const r = indexedDB.open('jota-pdf', 2); r.onupgradeneeded = () => { const db = r.result; for (const n of ['docs', 'livros', 'livarq']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath: 'id'}) }; r.onsuccess = () => ok(this.db = r.result); r.onerror = () => erro(r.error) }) },
+  espera: null,
+  // Abre o banco do aparelho. Se um Jota PDF antigo estiver aberto em outra janela, ele segura o banco:
+  // pedimos ao service worker para recarregar essas janelas (assim elas soltam) e não deixamos nada travado.
+  abrir() {
+    if (this.db) return Promise.resolve(this.db);
+    if (this.espera) return this.espera;
+    return this.espera = new Promise((ok, erro) => {
+      let feito = false, aviso = 0;
+      const r = indexedDB.open('jota-pdf', 2);
+      r.onupgradeneeded = () => { const db = r.result; for (const n of ['docs', 'livros', 'livarq']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath: 'id'}) };
+      r.onsuccess = () => {
+        feito = true; clearTimeout(aviso); const db = r.result;
+        db.onversionchange = () => { db.close(); if (this.db === db) this.db = null };  // nunca segurar uma versão nova
+        this.db = db; this.espera = null; ok(db);
+      };
+      r.onerror = () => { feito = true; clearTimeout(aviso); this.espera = null; erro(r.error) };
+      r.onblocked = () => {
+        try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({tipo: 'recarregar-outros'}) } catch (e) {}
+        aviso = setTimeout(() => { if (!feito) toast('Atualizando o Jota PDF… se demorar, feche o app pela tela de apps recentes e abra de novo.', 6000) }, 2500);
+      };
+    });
+  },
   async op(modo, f, loja = 'docs') { const db = await this.abrir(); return new Promise((ok, erro) => { const t = db.transaction(loja, modo); const s = t.objectStore(loja); const r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => erro(t.error) }) },
   put(o) { return this.op('readwrite', s => s.put(o)) }, get(id) { return this.op('readonly', s => s.get(id)) },
   todos() { return this.op('readonly', s => s.getAll()) }, del(id) { return this.op('readwrite', s => s.delete(id)) },
@@ -1076,7 +1100,7 @@ async function fim(e, ov, i) {
     case 'caneta': case 'marcatexto': if (g.pts.length > 1 || f === 'caneta') { if (g.pts.length === 1) g.pts.push([x + .5, y + .5]); nova({tipo: 'tinta', pts: simplificar(g.pts), cor: c.cor, esp: c.esp, marca: f === 'marcatexto'}) } break;
     case 'retangulo': case 'elipse': if (!pequeno) nova({tipo: f, x: rx, y: ry, w: rw, h: rh, cor: c.cor, esp: c.esp, fundo: c.fundo, corFundo: clarear(c.cor)}); break;
     case 'linha': case 'seta': if (!pequeno) nova({tipo: f, x1: g.x0, y1: g.y0, x2: x, y2: y, cor: c.cor, esp: c.esp}); break;
-    case 'borracha': if (g.apagar.size) { guardar(); E.anots = E.anots.filter(a => !g.apagar.has(a.id)); if (g.apagar.has(E.sel)) E.sel = null; mudou([g.pg]); toast(`${g.apagar.size} marcação(ões) apagada(s)`) } break;
+    case 'borracha': if (g.apagar.size) { guardar(); E.anots = E.anots.filter(a => !g.apagar.has(a.id)); if (g.apagar.has(E.sel)) E.sel = null; mudou([g.pg]); toast(g.apagar.size === 1 ? '1 marcação apagada' : `${g.apagar.size} marcações apagadas`) } break;
     case 'simbolo': { const a = nova({tipo: 'simbolo', x, y, s: c.tam, sim: c.tipo, cor: c.cor}); break }
     case 'nota': {
       const t = await pedirTexto('Nova nota', 'O comentário fica preso neste ponto da página.', '', {ok: 'Salvar'});
@@ -1607,7 +1631,7 @@ $('#bMenu').onclick = async () => {
   else if (k === 'noturno') { AJ.noturno = !AJ.noturno; salvarAj(); aplicarAjustes() }
   else if (k === 'config') abrirConfig();
   else if (k === 'livro') LIVROS.lerDocumentoAtual();
-  else if (k === 'info') abrirFolha('Informações', '', `<p><b>${esc(E.nome)}</b></p><p>${E.pags.length} página(s) · ${tamTxt(E.bytes.length)}<br>Página 1: ${Math.round(E.pags[0].w * .3528)} × ${Math.round(E.pags[0].h * .3528)} mm<br>${E.anots.length} marcação(ões)</p><p style="color:var(--soft);font-size:13px">As marcações ficam editáveis aqui no Jota PDF. Ao salvar ou compartilhar, elas são aplicadas no PDF (as notas viram comentários que abrem em qualquer leitor).</p>`, [['OK', null, 'pri']]);
+  else if (k === 'info') abrirFolha('Informações', '', `<p><b>${esc(E.nome)}</b></p><p>${E.pags.length} página(s) · ${tamTxt(E.bytes.length)}<br>Página 1: ${Math.round(E.pags[0].w * .3528)} × ${Math.round(E.pags[0].h * .3528)} mm<br>${E.anots.length === 1 ? '1 marcação' : E.anots.length + ' marcações'}</p><p style="color:var(--soft);font-size:13px">As marcações ficam editáveis aqui no Jota PDF. Ao salvar ou compartilhar, elas são aplicadas no PDF (as notas viram comentários que abrem em qualquer leitor).</p>`, [['OK', null, 'pri']]);
   else if (k === 'fechar') voltarInicio();
 };
 async function listaMarcacoes() {
@@ -1804,6 +1828,7 @@ function montarConfig() {
    ========================================================================= */
 function mostrarTela(t) {
   document.body.classList.toggle('lendo', t === 'livro');
+  document.body.dataset.tela = t;
   $$('.tela').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   if (t === 'leitor' && E.doc) requestAnimationFrame(() => { const a = E.pags[E.atual] ? {i: E.atual, fx: .5, fy: 0, cx: $('#paginas').clientWidth / 2, cy: 8} : null; layout(); if (a && $('#paginas').scrollTop === 0 && E.atual > 0) aplicarAncora(a) });
   const leitor = t === 'leitor';
@@ -1813,7 +1838,7 @@ function mostrarTela(t) {
   if (t === 'inicio') { $('#tTitulo').innerHTML = '<img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF">'; $('#tSub').textContent = 'Leitor e editor de PDF'; montarInicio() }
   else if (t !== 'config') atualizarTopo();
 }
-function atualizarTopo() { if (!$('#t-leitor').classList.contains('on')) return; $('#tTitulo').textContent = E.nome || 'Documento'; $('#tSub').textContent = `${E.pags.length} página${E.pags.length === 1 ? '' : 's'}${E.anots.length ? ' · ' + E.anots.length + ' marcação(ões)' : ''}` }
+function atualizarTopo() { if (!$('#t-leitor').classList.contains('on')) return; $('#tTitulo').textContent = E.nome || 'Documento'; $('#tSub').textContent = `${E.pags.length} página${E.pags.length === 1 ? '' : 's'}${E.anots.length ? ' · ' + (E.anots.length === 1 ? '1 marcação' : E.anots.length + ' marcações') : ''}` }
 async function voltarInicio() { await gravarProjeto(); selecionar(null); definirFerramenta(null); definirAba('ler'); $('#buscaBar').hidden = true; mostrarTela('inicio') }
 $('#bVoltar').onclick = () => { if ($('#t-config').classList.contains('on')) $('#cfgVoltar').click(); else if ($('#t-paginas').classList.contains('on')) $('#pgVoltar').click(); else if ($('#t-juntar').classList.contains('on')) $('#jVoltar').click(); else voltarInicio() };
 $('#bMarca').onclick = () => { if (!$('#t-inicio').classList.contains('on')) $('#bVoltar').click() };
@@ -1824,7 +1849,7 @@ async function montarInicio() {
   const h = new Date().getHours(); $('#saud').textContent = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
   let docs = []; try { docs = (await BD.todos()).sort((a, b) => b.atualizado - a.atualizado) } catch (e) {}
   const R = $('#recentes'); $('#bLimparRec').hidden = !docs.length;
-  R.innerHTML = docs.length ? docs.map(d => `<div class="rec" data-id="${d.id}" role="button">${d.mini ? `<img src="${d.mini}" alt="">` : '<span class="ph"></span>'}<span class="tx"><b>${esc(d.nome)}</b><small>${d.paginas || '?'} pág. · ${(d.anots || []).length} marcação(ões) · ${new Date(d.atualizado).toLocaleDateString('pt-BR')}</small></span><button class="x" data-x="${d.id}" title="Remover">${ic('fechar')}</button></div>`).join('') : '<div class="vazio">Os PDFs que você abrir aparecem aqui, com as marcações salvas.</div>';
+  R.innerHTML = docs.length ? docs.map(d => `<div class="rec" data-id="${d.id}" role="button">${d.mini ? `<img src="${d.mini}" alt="">` : '<span class="ph"></span>'}<span class="tx"><b>${esc(d.nome)}</b><small>${d.paginas || '?'} pág.${(d.anots || []).length ? ' · ' + (d.anots.length === 1 ? '1 marcação' : d.anots.length + ' marcações') : ''} · ${new Date(d.atualizado).toLocaleDateString('pt-BR')}</small></span><button class="x" data-x="${d.id}" title="Remover">${ic('fechar')}</button></div>`).join('') : '<div class="vazio">Os PDFs que você abrir aparecem aqui, com as marcações salvas.</div>';
   R.querySelectorAll('.rec').forEach(el => el.onclick = async e => {
     if (e.target.closest('[data-x]')) { await BD.del(e.target.closest('[data-x]').dataset.x); montarInicio(); return }
     carregando(true, 'Abrindo…'); try { const d = await BD.get(el.dataset.id); await abrirBytes(new Uint8Array(d.bytes), d.nome, {id: d.id, anots: d.anots, pagina: AJ.retomar ? d.pagina : 0, zoom: AJ.retomar ? d.zoom : 1}) } catch (er) { toast('Erro ao abrir: ' + er.message) } finally { carregando(false) }
