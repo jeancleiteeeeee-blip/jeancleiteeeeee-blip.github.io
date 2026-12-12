@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Guia de Itinerários</title>
 <meta name="theme-color" content="#0a56c2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,31 +10,32 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* VOICE: calmo e direto, como a placa de itinerário na porta do ônibus — lido de relance pelo motorista
-   IDEA: a placa de itinerário: número grande da linha e a sequência de ruas/pontos numerada
-   PICTURE: linha do tempo vertical dos pontos com o traçado da linha desenhado acima
-   COLOUR and TYPE: branco, tinta quase preta, um azul de sinalização, amarelo só no número da linha; Barlow Condensed nos números, Inter no texto
-   LAYOUT: lista de linhas → tela da linha (sentido, trajeto, mapa, itinerário, horários); duas colunas no PC, uma no celular */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--soft:light-dark(#f3f5f8,#171b22);--ink:light-dark(#111418,#eceff3);--mute:light-dark(#6a7380,#8d97a5);--line:light-dark(#e4e8ee,#252b35);--blue:light-dark(#0a56c2,#5c9cff);--yel:#ffcc00;--net:light-dark(#e3e7ec,#262d38)}
+   IDEA: a placa de itinerário: número grande da linha e a sequência de pontos numerada; no modo seguir, um navegador de bordo
+   PICTURE: traçado da linha no mapa de ruas, linha do tempo vertical dos pontos
+   COLOUR and TYPE: branco, tinta quase preta, azul de sinalização, amarelo só no número e no ponto atual; Barlow Condensed + Inter
+   LAYOUT: lista de linhas → tela da linha (sentido, trajeto, mapa, itinerário, horários) → seguir itinerário em tela cheia */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--soft:light-dark(#f3f5f8,#171b22);--ink:light-dark(#111418,#eceff3);--mute:light-dark(#6a7380,#8d97a5);--line:light-dark(#e4e8ee,#252b35);--blue:light-dark(#0a56c2,#5c9cff);--yel:#ffcc00;--red:light-dark(#c8261a,#ff6b5c);--net:light-dark(#e3e7ec,#262d38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .cond{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1}
 .badge{display:inline-grid;place-items:center;flex:none;width:58px;height:44px;border-radius:8px;background:var(--yel);color:#111;font:700 26px/1 "Barlow Condensed",sans-serif}
 .hidden{display:none!important}
+.leaflet-container{background:var(--soft);font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .bar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);min-height:64px}
-.bar h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.bar h1{margin:0;font-size:18px;font-weight:700}
 .bar h1 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .back{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);font-size:22px;line-height:1}
 </style>
@@ -47,7 +48,7 @@ button{cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 .search{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 16px;background:var(--soft);font-size:16px}
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:16px}
-.ln{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;min-height:72px;transition:border-color .15s}
+.ln{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;min-height:72px}
 .ln:hover{border-color:var(--blue)}
 .ln b{display:block;font-size:17px;font-weight:600;line-height:1.25}
 .ln small{display:block;color:var(--mute);font-size:13.5px}
@@ -64,6 +65,7 @@ button{cursor:pointer}
 <style>
 .lv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
 @media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(min-width:901px){#lvL{position:sticky;top:84px}}
 .hd{display:flex;gap:14px;align-items:center}
 .hd .badge{width:72px;height:56px;font-size:34px}
 .hd h2{margin:0;font-size:clamp(24px,3.6vw,32px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
@@ -78,23 +80,25 @@ button{cursor:pointer}
 .var[aria-pressed=true] .dot{border:6px solid var(--blue)}
 .var b{font-weight:600;display:block;line-height:1.3}
 .var small{color:var(--mute);font-size:13.5px;display:block}
-.more summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600;font-size:14.5px;padding:0 4px}
-.more summary::before{content:"▸";transition:transform .15s}.more[open] summary::before{transform:rotate(90deg)}
-@media(min-width:901px){#lvL{position:sticky;top:84px}}
+.more summary,.gm summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600;font-size:14.5px;padding:0 4px}
+.more summary::before,.gm summary::before{content:"▸";transition:transform .15s}
+.more[open] summary::before,.gm[open] summary::before{transform:rotate(90deg)}
 .tag{display:inline-block;font-size:11.5px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
-.fig{position:relative;height:clamp(260px,40vh,420px);border-radius:14px;overflow:hidden;background:var(--soft);margin-top:18px}
-.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.zm{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.fig{position:relative;height:clamp(280px,42vh,440px);border-radius:14px;overflow:hidden;background:var(--soft);margin-top:18px;isolation:isolate}
+.fig>svg,.fig>.lm{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.zm{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:500}
 .zm button{width:40px;height:40px;border:0;border-radius:10px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:20px;font-weight:600}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.gm{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.gm ol{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.gm a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:14.5px}
+.gm a b{font-weight:600}.gm a span{color:var(--mute);font-size:13px;white-space:nowrap}
+.gm p{margin:0 0 8px;color:var(--mute);font-size:13px}
 </style>
 <main class="wrap hidden" id="linev">
-  <div class="lv">
-    <div id="lvL"></div>
-    <div id="lvR"></div>
-  </div>
+  <div class="lv"><div id="lvL"></div><div id="lvR"></div></div>
 </main>
 
 <style>
@@ -117,7 +121,7 @@ details.hr{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
 details.hr summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:17px}
 details.hr summary::after{content:"+";font-size:24px;color:var(--mute)}
 details.hr[open] summary::after{content:"−"}
-.days{display:flex;gap:6px;margin:8px 0 12px}
+.days{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
 .days button{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
 .days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
@@ -127,29 +131,43 @@ details.hr[open] summary::after{content:"−"}
 </style>
 
 <style>
-.drive{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:max(16px,env(safe-area-inset-top)) max(5vw,18px) max(18px,env(safe-area-inset-bottom))}
-.dv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dv-top .x{flex:none}
-.dv-top .x{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
-.dv-mid{display:grid;align-content:center;gap:18px;max-width:760px;width:100%;margin:0 auto}
-.dv-step{color:var(--mute);font-weight:600;font-size:15px}
-.dv-now{font-size:clamp(34px,8vw,64px);font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.drive{position:fixed;inset:0;z-index:2000;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto}
+@media(min-width:900px) and (min-aspect-ratio:4/3){.drive{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 420px}}
+.dv-map{position:relative;isolation:isolate;background:var(--soft)}
+.dv-map>svg,.dv-map>.lm{position:absolute;inset:0;width:100%;height:100%}
+.dv-fl{position:absolute;z-index:600;display:flex;gap:8px}
+.dv-fl button{height:46px;min-width:46px;padding:0 14px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.2);font-weight:600;font-size:15px}
+.dv-turn{position:absolute;z-index:600;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;background:var(--blue);color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.dv-turn .ar{font-size:44px;line-height:1;width:48px;text-align:center;flex:none}
+.dv-turn b{display:block;font-size:clamp(20px,5vw,26px);line-height:1.15}
+.dv-turn span{font-size:16px;opacity:.9;font-variant-numeric:tabular-nums}
+.dv-turn.off{background:var(--red)}
+.dv-panel{padding:16px max(4vw,16px) max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:12px;align-content:start;background:var(--bg)}
+.dv-l{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-weight:600}
+.dv-now{font-size:clamp(24px,6vw,36px);font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.dv-sub{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.dv-sub b{color:var(--ink)}
 .dv-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
 .dv-bar i{display:block;height:100%;background:var(--blue);transition:width .25s}
-.dv-next{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:15px}
-.dv-next b{display:block;color:var(--ink);font-size:clamp(20px,4.5vw,28px);font-weight:600;line-height:1.2;margin-top:4px}
-.dv-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px;max-width:760px;width:100%;margin:0 auto}
-.dv-nav button{height:68px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:18px;font-weight:700}
+.dv-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dv-nav button,.dv-nav a{height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;display:grid;place-items:center;text-decoration:none;color:var(--ink)}
 .dv-nav .go{background:var(--blue);border-color:var(--blue);color:#fff}
+.gps{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gps i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.gps.on i{background:#1aa35a}.gps.bad i{background:var(--red)}
 </style>
 <div class="drive hidden" id="drive" role="dialog" aria-label="Seguir itinerário">
-  <div class="dv-top"><div id="dvLine" class="cond" style="font-size:22px;line-height:1.15;padding-top:10px"></div><button class="x" id="dvX">Fechar</button></div>
-  <div class="dv-mid">
-    <div class="dv-step" id="dvStep"></div>
-    <div class="dv-now" id="dvNow"></div>
-    <div class="dv-bar"><i id="dvBar"></i></div>
-    <div class="dv-next" id="dvNext"></div>
+  <div class="dv-map" id="dvMapBox">
+    <div class="dv-turn" id="dvTurn"><span class="ar" id="dvAr">↑</span><div><b id="dvTurnT">Siga o itinerário</b><span id="dvTurnD"></span></div></div>
+    <div class="dv-fl" style="left:12px;bottom:12px"><button id="dvX">✕ Fechar</button></div><div class="dv-fl" style="right:12px;bottom:28px"><button id="dvCenter">Centralizar</button></div>
   </div>
-  <div class="dv-nav"><button id="dvPrev">‹ Anterior</button><button class="go" id="dvGo">Próximo ponto ›</button></div>
+  <div class="dv-panel">
+    <div class="dv-l"><span id="dvLine"></span><span class="gps" id="dvGps"><i></i><span>GPS desligado</span></span></div>
+    <div><div class="dv-sub" id="dvStep"></div><div class="dv-now" id="dvNow"></div><div class="dv-sub" id="dvNext"></div></div>
+    <div class="dv-bar"><i id="dvBar"></i></div>
+    <div class="dv-nav"><button id="dvPrev">‹ Ponto anterior</button><button class="go" id="dvGo">Próximo ponto ›</button>
+      <button id="dvGpsBtn">Ligar GPS</button><a id="dvMaps" target="_blank" rel="noopener">Google Maps</a></div>
+  </div>
 </div>
 
 <script>
@@ -158,179 +176,276 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const norm=s=>s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const km=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const DAYS=[['util','Dias úteis'],['sab','Sábado'],['dom','Domingo']];
-let D,LINES={},S={line:null,dir:0,vk:null,stop:null,day:null},view=null;
+const STREETS=/github\.io$|^localhost$|^127\./.test(location.hostname);
+const useLeaf=()=>STREETS&&window.L;
+let D,LINES={},S={line:null,dir:0,vk:null,stop:null,day:null},view=null,lmap=null;
 
 const isTerm=nm=>/RODOVI|BAR[AÃ]O HOMEM/i.test(nm);
-function dayOf(svc){const f=D.C[svc][0];return f[6]==='1'?'dom':f[5]==='1'?'sab':'util'}
-function subDay(svc){const f=D.C[svc][0].slice(0,5);return f==='11111'||f==='00000'?'':f==='11110'?'seg–qui':f==='00001'?'sex':''}
-function todayDay(){const d=new Date().getDay();return d===0?'dom':d===6?'sab':'util'}
+const dayOf=s=>{const f=D.C[s][0];return f[6]==='1'?'dom':f[5]==='1'?'sab':'util'};
+const subDay=s=>{const f=D.C[s][0].slice(0,5);return f==='11110'?'seg–qui':f==='00001'?'sex':''};
+const todayDay=()=>{const d=new Date().getDay();return d===0?'dom':d===6?'sab':'util'};
+
+/* ---------- geometria do trajeto (metros) ---------- */
+const KX=Math.cos(22.92*Math.PI/180)*111320,KY=110540;
+const xy=(la,lo)=>[lo*KX,la*KY],ll=([x,y])=>[y/KY,x/KX];
+const bs=(a,v)=>{let l=0,h=a.length-1;while(l<h){const m=(l+h+1)>>1;if(a[m]<=v)l=m;else h=m-1}return l};
+function geo(p){
+  const P=D.P[p];if(P.g)return P.g;
+  const pts=P.c.map(([a,b])=>xy(a,b)),cum=[0];
+  for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const g={pts,cum,len:cum.at(-1)};
+  g.at=s=>{s=Math.max(0,Math.min(g.len,s));const i=bs(cum,s);if(i>=pts.length-1)return pts.at(-1);const t=(s-cum[i])/((cum[i+1]-cum[i])||1);return [pts[i][0]+t*(pts[i+1][0]-pts[i][0]),pts[i][1]+t*(pts[i+1][1]-pts[i][1])]};
+  g.proj=(q,from=0,to=pts.length-1)=>{let best=null;for(let i=Math.max(0,from);i<Math.min(to,pts.length-1);i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;let t=L2?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(a[0]+t*dx-q[0],a[1]+t*dy-q[1]);if(!best||d<best.d)best={i,d,s:cum[i]+t*Math.sqrt(L2)}}return best};
+  let lo=0;g.stopS=P.st.map((id,k)=>{const q=xy(D.S[id][1],D.S[id][2]);let r=null;
+    for(let i=lo;i<pts.length-1;i++){const c=g.proj(q,i,i+1);if(!r||c.d<r.d)r=c;if(r.d<30&&i>r.i+25)break}
+    if(!r)r={i:lo,s:cum[lo],d:0};lo=r.i;return r.s});
+  for(let k=1;k<g.stopS.length;k++)if(g.stopS[k]<g.stopS[k-1])g.stopS[k]=g.stopS[k-1];
+  const brg=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI,cand=[];
+  for(let i=1;i<pts.length-1;i++){const s=cum[i];if(s<15||s>g.len-15)continue;let d=brg(pts[i],g.at(s+25))-brg(g.at(s-25),pts[i]);d=((d+540)%360)-180;if(Math.abs(d)>=35)cand.push({s,d})}
+  g.turns=[];for(const c of cand){const l=g.turns.at(-1);if(l&&c.s-l.s<35){if(Math.abs(c.d)>Math.abs(l.d))Object.assign(l,c)}else g.turns.push({...c})}
+  return P.g=g;
+}
+function turnTxt(d){const a=Math.abs(d),r=d>0;if(a>=140)return ['⮌','Faça o retorno'];if(a>=60)return [r?'↱':'↰',r?'Vire à direita':'Vire à esquerda'];return [r?'↗':'↖',r?'Curva à direita':'Curva à esquerda']}
+
+/* ---------- Google Maps por trechos e KML ---------- */
+const f6=([la,lo])=>la.toFixed(6)+','+lo.toFixed(6);
+function gmUrl(g,s0,s1,fromHere){const w=[1,2,3].map(k=>f6(ll(g.at(s0+(s1-s0)*k/4))));
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(fromHere?'':'&origin='+f6(ll(g.at(s0))))+'&destination='+f6(ll(g.at(s1)))+'&waypoints='+encodeURIComponent(w.join('|'))}
+function trechos(p){const g=geo(p),P=D.P[p],n=Math.max(1,Math.round(g.len/1400)),L2=g.len/n,out=[];
+  for(let k=0;k<n;k++){const s0=k*L2,s1=(k+1)*L2;let a=g.stopS.findIndex(s=>s>=s0-1);let b=g.stopS.findLastIndex(s=>s<=s1+1);if(a<0)a=P.st.length-1;if(b<a)b=a;out.push({k,a,b,url:gmUrl(g,s0,s1)})}return out}
+function kml(V){const P=D.P[V.p],Ln=LINES[S.line],nm=`${Ln.num} ${Ln.name} — ${V.d?'Volta':'Ida'} — ${V.label}`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(nm)}</name><Style id="r"><LineStyle><color>ffc2560a</color><width>6</width></LineStyle></Style>
+<Placemark><name>${esc(nm)}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${P.c.map(([a,b])=>b+','+a+',0').join(' ')}</coordinates></LineString></Placemark>
+${P.st.map((id,i)=>`<Placemark><name>${i+1}. ${esc(D.S[id][0])}</name><Point><coordinates>${D.S[id][2]},${D.S[id][1]},0</coordinates></Point></Placemark>`).join('\n')}
+</Document></kml>`}
 
 function build(){
-  D.T=D.T.map(([id,s,r,p,d,delta])=>{let a=0;return {id,s,r,p,d,tm:delta.map(x=>a+=x),day:null}});
+  D.T=D.T.map(([id,s,r,p,d,delta])=>{let a=0;return {id,s,r,p,d,tm:delta.map(x=>a+=x)}});
   D.T.forEach(t=>t.day=dayOf(t.s));
   for(const t of D.T){
-    const num=D.R[t.r][0],L=LINES[num]||(LINES[num]={num,vars:{},trips:[]});
-    L.trips.push(t);
+    const num=D.R[t.r][0],Ln=LINES[num]||(LINES[num]={num,vars:{},trips:[]});Ln.trips.push(t);
     const k=t.r+'|'+t.p,P=D.P[t.p];
-    (L.vars[k]||(L.vars[k]={k,r:t.r,p:t.p,d:t.d,long:D.R[t.r][1].replace(/^\d+\s+/,''),from:D.S[P.st[0]][0],to:D.S[P.st.at(-1)][0],trips:[]})).trips.push(t);
+    (Ln.vars[k]||(Ln.vars[k]={k,r:t.r,p:t.p,d:t.d,long:D.R[t.r][1].replace(/^\d+\s+/,''),from:D.S[P.st[0]][0],to:D.S[P.st.at(-1)][0],trips:[]})).trips.push(t);
   }
-  for(const L of Object.values(LINES)){
-    L.name=L.trips[0].r&&D.R[L.trips[0].r][1].replace(/^\d+\s+/,'').split(' - ')[0];
-    for(const v of Object.values(L.vars)){
-      v.label=v.long.startsWith(L.name+' - ')?v.long.slice(L.name.length+3):v.long;
-      // viagem de referência: a de duração mediana
+  for(const Ln of Object.values(LINES)){
+    Ln.name=D.R[Ln.trips[0].r][1].replace(/^\d+\s+/,'').split(' - ')[0];
+    for(const v of Object.values(Ln.vars)){
+      v.label=v.long.startsWith(Ln.name+' - ')?v.long.slice(Ln.name.length+3):v.long;
       const ds=v.trips.map(t=>t.tm.at(-1)-t.tm[0]).sort((a,b)=>a-b),med=ds[Math.floor(ds.length/2)];
       v.ref=v.trips.find(t=>t.tm.at(-1)-t.tm[0]===med);
     }
-    for(const d of [0,1]){const vs=Object.values(L.vars).filter(v=>v.d===d).sort((a,b)=>b.trips.length-a.trips.length);if(vs[0])vs[0].main=true}
+    for(const d of [0,1]){const vs=Object.values(Ln.vars).filter(v=>v.d===d).sort((a,b)=>b.trips.length-a.trips.length);if(vs[0])vs[0].main=true}
   }
-  D.byStop={};D.P.forEach((p,i)=>p.st.forEach(s=>(D.byStop[s]||(D.byStop[s]=new Set())).add(i)));
+  D.byStop={};D.P.forEach((p,i)=>{p.i=i;p.st.forEach(s=>(D.byStop[s]||(D.byStop[s]=new Set())).add(i))});
 }
 
-/* ---------- lista de linhas ---------- */
-function lineBtn(L,extra){
-  const n=Object.keys(L.vars).length;
-  return `<button class="ln" data-line="${esc(L.num)}"${extra?` data-stop="${esc(extra)}"`:''}><span class="badge">${esc(L.num)}</span><span><b>${esc(L.name)}</b><small>${n} ${n>1?'trajetos':'trajeto'}</small></span></button>`;
-}
+/* ---------- lista ---------- */
+function lineBtn(Ln,stop){const n=Object.keys(Ln.vars).length;
+  return `<button class="ln" data-line="${esc(Ln.num)}"${stop?` data-stop="${esc(stop)}"`:''}><span class="badge">${esc(Ln.num)}</span><span><b>${esc(Ln.name)}</b><small>${n} ${n>1?'trajetos':'trajeto'}</small></span></button>`}
 function renderList(){
   const q=norm($('#q').value.trim()),Ls=Object.values(LINES).sort((a,b)=>a.num.localeCompare(b.num));
-  if(!q){$('#list').innerHTML=`<div class="lines">${Ls.map(L=>lineBtn(L)).join('')}</div>`;return}
-  const lm=Ls.filter(L=>L.num.includes(q)||norm(L.name).includes(q)||Object.values(L.vars).some(v=>norm(v.label).includes(q)));
+  if(!q){$('#list').innerHTML=`<div class="lines">${Ls.map(Ln=>lineBtn(Ln)).join('')}</div>`;return}
+  const lm=Ls.filter(Ln=>Ln.num.includes(q)||norm(Ln.name).includes(q)||Object.values(Ln.vars).some(v=>norm(v.label).includes(q)));
   const sm=Object.entries(D.S).filter(([id,s])=>norm(s[0]).includes(q)&&D.byStop[id]).slice(0,25);
   let h='';
-  if(lm.length)h+=`<div class="sec">Linhas</div><div class="lines" style="margin-top:6px">${lm.map(L=>lineBtn(L)).join('')}</div>`;
-  for(const [id,s] of sm){
-    const nums=[...new Set([...D.byStop[id]].map(p=>D.T.find(t=>t.p===p)).filter(Boolean).map(t=>D.R[t.r][0]))].sort();
-    h+=`<div class="sec">Ponto: ${esc(s[0])}</div><div class="lines" style="margin-top:6px">${nums.map(n=>lineBtn(LINES[n],id)).join('')}</div>`;
-  }
+  if(lm.length)h+=`<div class="sec">Linhas</div><div class="lines" style="margin-top:6px">${lm.map(Ln=>lineBtn(Ln)).join('')}</div>`;
+  for(const [id,s] of sm){const nums=[...new Set(D.T.filter(t=>D.byStop[id].has(t.p)).map(t=>D.R[t.r][0]))].sort();
+    h+=`<div class="sec">Ponto: ${esc(s[0])}</div><div class="lines" style="margin-top:6px">${nums.map(n=>lineBtn(LINES[n],id)).join('')}</div>`}
   $('#list').innerHTML=h||'<p class="empty">Nada encontrado. Tente o número da linha ou parte do nome do ponto.</p>';
 }
 
 /* ---------- tela da linha ---------- */
 function openLine(num,stop){
-  const L=LINES[num];if(!L)return;
-  S.line=num;S.stop=stop||null;view=null;
+  const Ln=LINES[num];if(!Ln)return;S.line=num;S.stop=stop||null;view=null;
   let v=null;
-  if(stop){v=Object.values(L.vars).filter(x=>D.P[x.p].st.includes(stop)).sort((a,b)=>(b.main?1:0)-(a.main?1:0)||b.trips.length-a.trips.length)[0]}
-  if(!v){const saved=store.get('vk-'+num);v=L.vars[saved]||Object.values(L.vars).find(x=>x.main&&x.d===0)||Object.values(L.vars)[0]}
+  if(stop)v=Object.values(Ln.vars).filter(x=>D.P[x.p].st.includes(stop)).sort((a,b)=>(b.main?1:0)-(a.main?1:0)||b.trips.length-a.trips.length)[0];
+  if(!v)v=Ln.vars[store.get('vk-'+num)]||Object.values(Ln.vars).find(x=>x.main&&x.d===0)||Object.values(Ln.vars)[0];
   S.vk=v.k;S.dir=v.d;S.day=S.day||todayDay();
-  store.set('line',num);
   if(location.hash!=='#linha-'+num)history.pushState(null,'','#linha-'+num);
   show('line');renderLine();scrollTo(0,0);
 }
 function show(w){
-  $('#home').classList.toggle('hidden',w!=='home');$('#linev').classList.toggle('hidden',w!=='line');$('#back').classList.toggle('hidden',w!=='home'?false:true);
+  $('#home').classList.toggle('hidden',w!=='home');$('#linev').classList.toggle('hidden',w!=='line');$('#back').classList.toggle('hidden',w==='home');
   $('#ttl').innerHTML=w==='home'?'Guia de itinerários<small>Viva Pinda · linhas urbanas</small>':`Linha ${esc(S.line)}<small>${esc(LINES[S.line].name)}</small>`;
 }
+const varBtn=v=>`<button class="var" data-vk="${esc(v.k)}" aria-pressed="${v.k===S.vk}"><span class="dot"></span><span><b>${esc(v.label)}${v.main?'<span class="tag">Principal</span>':''}</b><small>${esc(v.from)} → ${esc(v.to)}</small></span></button>`;
 function renderLine(){
-  const L=LINES[S.line],V=L.vars[S.vk],P=D.P[V.p];
-  const has=d=>Object.values(L.vars).some(v=>v.d===d);
-  const vs=Object.values(L.vars).filter(v=>v.d===S.dir).sort((a,b)=>(b.main?1:0)-(a.main?1:0)||b.trips.length-a.trips.length);
-  const ref=V.ref,off=i=>ref.tm[i]-ref.tm[0],dur=off(P.st.length-1);
+  const Ln=LINES[S.line],V=Ln.vars[S.vk],P=D.P[V.p],g=geo(V.p);
+  const has=d=>Object.values(Ln.vars).some(v=>v.d===d);
+  const vs=Object.values(Ln.vars).filter(v=>v.d===S.dir).sort((a,b)=>(b.main?1:0)-(a.main?1:0)||b.trips.length-a.trips.length);
+  const ref=V.ref,off=i=>ref.tm[i]-ref.tm[0],dur=off(P.st.length-1),tr=trechos(V.p);
   $('#lvL').innerHTML=`
-    <div class="hd"><span class="badge">${esc(L.num)}</span><div><h2>${esc(L.name)}</h2></div></div>
-    <div class="seg" role="group" aria-label="Sentido">
-      <button data-dir="0" aria-pressed="${S.dir===0}" ${has(0)?'':'disabled'}>Ida</button>
-      <button data-dir="1" aria-pressed="${S.dir===1}" ${has(1)?'':'disabled'}>Volta</button>
-    </div>
+    <div class="hd"><span class="badge">${esc(Ln.num)}</span><div><h2>${esc(Ln.name)}</h2></div></div>
+    <div class="seg" role="group" aria-label="Sentido"><button data-dir="0" aria-pressed="${S.dir===0}" ${has(0)?'':'disabled'}>Ida</button><button data-dir="1" aria-pressed="${S.dir===1}" ${has(1)?'':'disabled'}>Volta</button></div>
     <div class="vars">${varBtn(V)}${vs.length>1?`<details class="more" ${S.moreOpen?'open':''}><summary>${vs.length-1} ${vs.length>2?'outros trajetos':'outro trajeto'} neste sentido</summary><div class="vars">${vs.filter(v=>v!==V).map(varBtn).join('')}</div></details>`:''}</div>
-    <div class="fig"><svg id="map" role="img" aria-label="Traçado do trajeto"></svg><div class="zm"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="zr" aria-label="Ajustar ao trajeto">⤢</button></div></div>
-    <div class="acts"><button class="btn pri" id="follow">Seguir itinerário</button><a class="btn" href="${gmaps(P)}" target="_blank" rel="noopener">Abrir no Google Maps</a></div>`;
+    <div class="fig" id="figL"><div class="zm"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="zr" aria-label="Ajustar ao trajeto">⤢</button></div></div>
+    <div class="acts"><button class="btn pri" id="follow">Seguir itinerário</button>${STREETS?'<button class="btn" id="kml">Baixar KML (My Maps)</button>':''}</div>
+    <details class="gm" ${S.gmOpen?'open':''}><summary>Abrir no Google Maps · ${tr.length} ${tr.length>1?'trechos':'trecho'}</summary>
+      <p>O Google Maps aceita poucos pontos por rota, então o itinerário (${km(g.len)}) vai em trechos que seguem o traçado da linha. Abra um de cada vez, na ordem.</p>
+      <ol>${tr.map(t=>`<li><a href="${t.url}" target="_blank" rel="noopener"><b>Trecho ${t.k+1}</b><span>pontos ${t.a+1} a ${t.b+1}</span></a></li>`).join('')}</ol></details>`;
   const dayTrips=d=>V.trips.filter(t=>t.day===d).sort((a,b)=>a.tm[0]-b.tm[0]);
   if(!dayTrips(S.day).length){const f=DAYS.find(([d])=>dayTrips(d).length);if(f)S.day=f[0]}
   $('#lvR').innerHTML=`
-    <div class="it-h"><h3>Itinerário · ${P.st.length} pontos</h3><span>cerca de ${dur} min</span></div>
+    <div class="it-h"><h3>Itinerário · ${P.st.length} pontos</h3><span>${km(g.len)} · cerca de ${dur} min</span></div>
     <ol class="it">${P.st.map((id,i)=>{const nm=D.S[id][0],end=i===0||i===P.st.length-1;return `<li class="${end?'end':''} ${id===S.stop?'sel':''}" data-i="${i}"><span class="n">${i+1}</span><span class="nm">${esc(nm)}${isTerm(nm)?'<span class="term">Terminal</span>':''}${i===0?'<small>Início do trajeto</small>':i===P.st.length-1?'<small>Fim do trajeto</small>':''}</span><span class="t">${i?'+'+off(i)+' min':'saída'}</span></li>`}).join('')}</ol>
     <p class="note">Tempos aproximados a partir da saída, pela programação. Toque num ponto para ver no mapa.</p>
     <details class="hr" ${store.get('hrOpen')==='1'?'open':''}><summary>Horários de saída deste trajeto</summary>
       <div class="days">${DAYS.map(([d,n])=>`<button data-day="${d}" aria-pressed="${S.day===d}" ${dayTrips(d).length?'':'disabled style="opacity:.35"'}>${n}</button>`).join('')}</div>
       <div class="times">${dayTrips(S.day).map(t=>{const sd=subDay(t.s);return `<span>${hm(t.tm[0])}${sd?`<small>${sd}</small>`:''}</span>`}).join('')||'<p class="note">Sem saídas neste dia.</p>'}</div>
-      <p class="note">Saídas do primeiro ponto (${esc(V.from)}).</p>
-    </details>`;
-  const mo=document.querySelector('.more');if(mo)mo.ontoggle=()=>S.moreOpen=mo.open;
+      <p class="note">Saídas do primeiro ponto (${esc(V.from)}).</p></details>`;
   $('#lvR details').ontoggle=e=>store.set('hrOpen',e.target.open?'1':'0');
-  const s=$('#map');new ResizeObserver(()=>draw()).observe(s);bindMap(s);
-  if(S.stop){const li=document.querySelector('ol.it li.sel');if(li&&innerWidth>900)li.scrollIntoView({block:'center'})}
+  const mo=document.querySelector('.more');if(mo)mo.ontoggle=()=>S.moreOpen=mo.open;
+  const gm=document.querySelector('.gm');gm.ontoggle=()=>S.gmOpen=gm.open;
+  lineMap();
 }
 
-const varBtn=v=>`<button class="var" data-vk="${esc(v.k)}" aria-pressed="${v.k===S.vk}"><span class="dot"></span><span><b>${esc(v.label)}${v.main?'<span class="tag">Principal</span>':''}</b><small>${esc(v.from)} → ${esc(v.to)}</small></span></button>`;
-function gmaps(P){const st=P.st.map(id=>D.S[id]),n=st.length,w=Math.min(8,n-2),pk=[];for(let i=1;i<=w;i++)pk.push(st[Math.round(i*(n-1)/(w+1))]);
-  const f=s=>s[1]+','+s[2];return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f(st[0])+'&destination='+f(st[n-1])+(pk.length?'&waypoints='+encodeURIComponent(pk.map(f).join('|')):'')}
-
-/* ---------- mapa ---------- */
-function draw(){
-  const s=$('#map');if(!s||!S.vk)return;
-  const P=D.P[LINES[S.line].vars[S.vk].p],W=s.clientWidth,H=s.clientHeight,k=Math.cos(22.92*Math.PI/180);
-  let b=view;if(!b){b=[90,-90,180,-180];for(const [la,lo] of P.c){b=[Math.min(b[0],la),Math.max(b[1],la),Math.min(b[2],lo),Math.max(b[3],lo)]}}
+/* ---------- mapas ---------- */
+function leafRoute(box,P,opt={}){
+  const el=document.createElement('div');el.className='lm';box.prepend(el);
+  const m=L.map(el,{zoomControl:false,attributionControl:true,preferCanvas:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap'}).addTo(m);
+  const line=L.polyline(P.c,{color:'#ffffff',weight:9,opacity:.9}).addTo(m);L.polyline(P.c,{color:'#0a56c2',weight:5}).addTo(m);
+  const mk=P.st.map((id,i)=>{const [nm,la,lo]=D.S[id],end=i===0||i===P.st.length-1;
+    const c=L.circleMarker([la,lo],{radius:end?8:5,color:'#0a56c2',weight:2,fillColor:end?'#0a56c2':'#fff',fillOpacity:1}).addTo(m);
+    c.bindTooltip(`${i+1}. ${esc(nm)}`,{direction:'top'});if(opt.onStop)c.on('click',()=>opt.onStop(i));return c});
+  m.fitBounds(line.getBounds(),{padding:[28,28]});
+  return {m,mk,line,sel(i){mk.forEach((c,k)=>{const end=k===0||k===P.st.length-1;c.setStyle(k===i?{radius:10,fillColor:'#ffcc00',color:'#111'}:{radius:end?8:5,fillColor:end?'#0a56c2':'#fff',color:'#0a56c2'});if(k===i)c.bringToFront()})}};
+}
+function lineMap(){
+  if(lmap){lmap.m.remove();lmap=null}
+  const box=$('#figL'),P=D.P[LINES[S.line].vars[S.vk].p];
+  if(useLeaf()){lmap=leafRoute(box,P,{onStop:i=>pickStop(i,true)});if(S.stop)lmap.sel(P.st.indexOf(S.stop));
+    $('#zi').onclick=()=>lmap.m.zoomIn();$('#zo').onclick=()=>lmap.m.zoomOut();$('#zr').onclick=()=>lmap.m.fitBounds(lmap.line.getBounds(),{padding:[28,28]});return}
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='map';box.prepend(s);
+  new ResizeObserver(()=>svgDraw(s,P,{sel:S.stop,view})).observe(s);bindSvg(s,P);
+}
+function svgDraw(s,P,o){
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;const k=Math.cos(22.92*Math.PI/180);
+  let b=o.view;if(!b){b=[90,-90,180,-180];for(const [la,lo] of P.c)b=[Math.min(b[0],la),Math.max(b[1],la),Math.min(b[2],lo),Math.max(b[3],lo)]}
   const pad=30,sc=Math.min((W-2*pad-50)/(((b[3]-b[2])*k)||1e-3),(H-2*pad)/((b[1]-b[0])||1e-3)),cx=(b[2]+b[3])/2,cy=(b[0]+b[1])/2;
   const X=lo=>W/2+(lo-cx)*k*sc,Y=la=>H/2-(la-cy)*sc,pth=cs=>'M'+cs.map(([la,lo])=>X(lo).toFixed(1)+' '+Y(la).toFixed(1)).join('L');
-  let g='';for(let i=0;i<D.P.length;i++)if(i!==P.__i)g+=`<path d="${pth(D.P[i].c)}" fill="none" stroke="var(--net)" stroke-width="2"/>`;
+  let g='';for(const Q of D.P)if(Q!==P)g+=`<path d="${pth(Q.c)}" fill="none" stroke="var(--net)" stroke-width="2"/>`;
   g+=`<path d="${pth(P.c)}" fill="none" stroke="var(--bg)" stroke-width="9" stroke-linejoin="round"/><path d="${pth(P.c)}" fill="none" stroke="var(--blue)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   const big=sc>4500;
-  P.st.forEach((id,i)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),end=i===0||i===P.st.length-1,sel=id===S.stop,r=sel?12:end?10:big?9:4.5;
+  P.st.forEach((id,i)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),end=i===0||i===P.st.length-1,sel=id===o.sel,r=sel?12:end?10:big?9:4.5;
     g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${sel?'var(--yel)':end?'var(--blue)':'var(--bg)'}" stroke="${sel?'#111':'var(--blue)'}" stroke-width="2" data-i="${i}"/>`;
     if(end||sel||big)g+=`<text x="${x.toFixed(1)}" y="${(y+3.8).toFixed(1)}" text-anchor="middle" font-size="${r>8?10.5:8}" font-weight="700" fill="${sel?'#111':end?'#fff':'var(--blue)'}" pointer-events="none">${i+1}</text>`});
-  const lab=(id,t)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),r=x<W*.55;return `<text x="${(x+(r?15:-15)).toFixed(1)}" y="${(y-12).toFixed(1)}" text-anchor="${r?'start':'end'}" font-size="12.5" font-weight="600" fill="var(--ink)" stroke="var(--soft)" stroke-width="4" paint-order="stroke" pointer-events="none">${t}${esc(nm.length>26?nm.slice(0,25)+'…':nm)}</text>`};
-  g+=lab(P.st[0],'Início · ')+lab(P.st.at(-1),'Fim · ');
-  if(S.stop&&P.st.includes(S.stop)&&S.stop!==P.st[0]&&S.stop!==P.st.at(-1))g+=lab(S.stop,'');
+  if(o.me){const x=X(o.me[1]),y=Y(o.me[0]);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#1a73e8" stroke="#fff" stroke-width="3"/>`}
+  if(!o.noLabels){const lab=(id,t)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),r=x<W*.55;return `<text x="${(x+(r?15:-15)).toFixed(1)}" y="${(y-12).toFixed(1)}" text-anchor="${r?'start':'end'}" font-size="12.5" font-weight="600" fill="var(--ink)" stroke="var(--soft)" stroke-width="4" paint-order="stroke" pointer-events="none">${t}${esc(nm.length>26?nm.slice(0,25)+'…':nm)}</text>`};
+    g+=lab(P.st[0],'Início · ')+lab(P.st.at(-1),'Fim · ');if(o.sel&&o.sel!==P.st[0]&&o.sel!==P.st.at(-1))g+=lab(o.sel,'')}
   s.innerHTML=g;s._v={W,H,k,sc,cx,cy};
 }
-function zoom(f,px,py){const v=$('#map')._v;if(!v)return;px??=v.W/2;py??=v.H/2;
-  const lo=v.cx+(px-v.W/2)/(v.k*v.sc),la=v.cy-(py-v.H/2)/v.sc,ns=v.sc*f,hw=v.W/2/(v.k*ns),hh=v.H/2/ns,
-  ncx=lo-(px-v.W/2)/(v.k*ns),ncy=la+(py-v.H/2)/ns;view=[ncy-hh,ncy+hh,ncx-hw,ncx+hw];draw()}
-function bindMap(s){
-  $('#zi').onclick=()=>zoom(1.6);$('#zo').onclick=()=>zoom(1/1.6);$('#zr').onclick=()=>{view=null;draw()};
-  s.addEventListener('wheel',e=>{e.preventDefault();const r=s.getBoundingClientRect();zoom(e.deltaY<0?1.25:.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
-  let dg=null;
-  s.onpointerdown=e=>{if(e.target.dataset.i!==undefined)return;dg={x:e.clientX,y:e.clientY};s.setPointerCapture(e.pointerId)};
-  s.onpointermove=e=>{if(!dg)return;const v=s._v,dx=e.clientX-dg.x,dy=e.clientY-dg.y;dg={x:e.clientX,y:e.clientY};
-    const cx=v.cx-dx/(v.k*v.sc),cy=v.cy+dy/v.sc,hw=v.W/2/(v.k*v.sc),hh=v.H/2/v.sc;view=[cy-hh,cy+hh,cx-hw,cx+hw];draw()};
+function svgZoom(s,P,f,px,py){const v=s._v;if(!v)return;px??=v.W/2;py??=v.H/2;
+  const lo=v.cx+(px-v.W/2)/(v.k*v.sc),la=v.cy-(py-v.H/2)/v.sc,ns=v.sc*f,hw=v.W/2/(v.k*ns),hh=v.H/2/ns,ncx=lo-(px-v.W/2)/(v.k*ns),ncy=la+(py-v.H/2)/ns;
+  view=[ncy-hh,ncy+hh,ncx-hw,ncx+hw];svgDraw(s,P,{sel:S.stop,view})}
+function bindSvg(s,P){
+  $('#zi').onclick=()=>svgZoom(s,P,1.6);$('#zo').onclick=()=>svgZoom(s,P,1/1.6);$('#zr').onclick=()=>{view=null;svgDraw(s,P,{sel:S.stop})};
+  s.addEventListener('wheel',e=>{e.preventDefault();const r=s.getBoundingClientRect();svgZoom(s,P,e.deltaY<0?1.25:.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  let dg=null;s.onpointerdown=e=>{if(e.target.dataset.i!==undefined)return;dg={x:e.clientX,y:e.clientY};s.setPointerCapture(e.pointerId)};
+  s.onpointermove=e=>{if(!dg)return;const v=s._v,dx=e.clientX-dg.x,dy=e.clientY-dg.y;dg={x:e.clientX,y:e.clientY};const cx=v.cx-dx/(v.k*v.sc),cy=v.cy+dy/v.sc,hw=v.W/2/(v.k*v.sc),hh=v.H/2/v.sc;view=[cy-hh,cy+hh,cx-hw,cx+hw];svgDraw(s,P,{sel:S.stop,view})};
   s.onpointerup=s.onpointercancel=()=>dg=null;
 }
 function pickStop(i,scrollList){
-  const P=D.P[LINES[S.line].vars[S.vk].p];S.stop=P.st[i];draw();
+  const P=D.P[LINES[S.line].vars[S.vk].p];S.stop=P.st[i];
+  if(lmap){lmap.sel(i);const [,la,lo]=D.S[P.st[i]];lmap.m.panTo([la,lo])}else{const s=$('#map');s&&svgDraw(s,P,{sel:S.stop,view})}
   document.querySelectorAll('ol.it li').forEach(li=>li.classList.toggle('sel',+li.dataset.i===i));
   if(scrollList){const li=document.querySelector(`ol.it li[data-i="${i}"]`);li&&li.scrollIntoView({block:'center',behavior:'smooth'})}
 }
 
 /* ---------- seguir itinerário ---------- */
-let dv=0;
-function drive(open){$('#drive').classList.toggle('hidden',!open);document.body.style.overflow=open?'hidden':'';if(open){const P=D.P[LINES[S.line].vars[S.vk].p];dv=Math.max(0,P.st.indexOf(S.stop));renderDrive()}}
-function renderDrive(){
-  const L=LINES[S.line],V=L.vars[S.vk],P=D.P[V.p],n=P.st.length,nm=i=>D.S[P.st[i]][0],off=i=>V.ref.tm[i]-V.ref.tm[0];
-  $('#dvLine').textContent=L.num+' · '+(V.d?'Volta':'Ida')+' · '+V.label;
-  $('#dvStep').textContent=`Ponto ${dv+1} de ${n}`+(dv?` · +${off(dv)} min da saída`:' · saída');
-  $('#dvNow').textContent=nm(dv);
-  $('#dvBar').style.width=(100*(dv+1)/n)+'%';
-  $('#dvNext').innerHTML=dv<n-1?`Depois: <b>${esc(nm(dv+1))}</b>`:'<b>Fim do trajeto</b>';
-  $('#dvPrev').disabled=dv===0;$('#dvGo').textContent=dv<n-1?'Próximo ponto ›':'Concluir';
+const F={on:false,cur:1,s:0,me:null,seg:0,gps:null,watch:null,lock:null,auto:true,map:null,meMk:null,acc:null};
+const fP=()=>D.P[LINES[S.line].vars[S.vk].p];
+function openDrive(){
+  const P=fP(),g=geo(P.i);F.on=true;F.gps=null;F.me=null;F.auto=true;
+  const i0=Math.max(0,P.st.indexOf(S.stop));F.cur=Math.max(1,i0);F.seg=0;
+  $('#drive').classList.remove('hidden');document.body.style.overflow='hidden';
+  const box=$('#dvMapBox');box.querySelectorAll('.lm,svg').forEach(e=>e.remove());
+  if(useLeaf()){F.map=leafRoute(box,P);F.meMk=null;F.map.m.on('dragstart',()=>F.auto=false)}
+  else{F.map=null;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='dvsvg';box.prepend(s)}
+  keepAwake();renderDrive();
+  if(store.get('gps')==='1')startGps();
 }
-$('#dvX').onclick=()=>drive(false);
-$('#dvPrev').onclick=()=>{if(dv>0){dv--;renderDrive()}};
-$('#dvGo').onclick=()=>{const n=D.P[LINES[S.line].vars[S.vk].p].st.length;if(dv<n-1){dv++;renderDrive()}else drive(false)};
-addEventListener('keydown',e=>{if($('#drive').classList.contains('hidden'))return;if(e.key==='ArrowRight')$('#dvGo').click();if(e.key==='ArrowLeft')$('#dvPrev').click();if(e.key==='Escape')drive(false)});
+function closeDrive(){F.on=false;stopGps();if(F.map){F.map.m.remove();F.map=null}$('#drive').classList.add('hidden');document.body.style.overflow='';try{F.lock&&F.lock.release()}catch(e){}F.lock=null}
+async function keepAwake(){try{if('wakeLock' in navigator)F.lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(F.on&&document.visibilityState==='visible')keepAwake()});
+
+function startGps(){
+  if(!('geolocation' in navigator)){gpsState('bad','GPS indisponível');return}
+  gpsState('','Procurando GPS…');store.set('gps','1');$('#dvGpsBtn').textContent='Desligar GPS';
+  try{F.watch=navigator.geolocation.watchPosition(onPos,err=>{gpsState('bad',err.code===1?'GPS sem permissão':'Sem sinal de GPS');if(err.code===1){stopGps(true);store.set('gps','0')}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+  catch(e){gpsState('bad','GPS indisponível')}
+}
+function stopGps(keepMsg){if(F.watch!=null)try{navigator.geolocation.clearWatch(F.watch)}catch(e){}F.watch=null;F.gps=null;F.me=null;if(!keepMsg)gpsState('','GPS desligado');$('#dvGpsBtn').textContent='Ligar GPS'}
+function gpsState(c,t){const e=$('#dvGps');e.className='gps '+c;e.lastElementChild.textContent=t}
+function onPos(pos){
+  if(!F.on)return;
+  const P=fP(),g=geo(P.i),{latitude:la,longitude:lo,accuracy}=pos.coords,q=xy(la,lo);
+  F.me=[la,lo];
+  let r=F.gps?g.proj(q,F.seg-5,F.seg+120):null;
+  if(!r||r.d>70){const all=g.proj(q);if(!r||all.d<r.d)r=all}
+  F.seg=r.i;F.gps={d:r.d,acc:accuracy};F.s=r.s;
+  const nx=g.stopS.findIndex((s,i)=>i>0&&s>F.s+12);F.cur=nx<0?P.st.length-1:nx;
+  gpsState(r.d>70?'bad':'on',r.d>70?'Fora do itinerário':'GPS ativo · ±'+Math.round(accuracy)+' m');
+  renderDrive();
+}
+function renderDrive(){
+  const Ln=LINES[S.line],V=Ln.vars[S.vk],P=D.P[V.p],g=geo(V.p),n=P.st.length,i=F.cur;
+  if(!F.gps)F.s=g.stopS[i-1];
+  const nm=k=>D.S[P.st[k]][0],dist=Math.max(0,g.stopS[i]-F.s);
+  $('#dvLine').textContent=`${Ln.num} · ${V.d?'Volta':'Ida'} · ${V.label}`;
+  $('#dvStep').textContent=`Próximo ponto · ${i+1} de ${n}`;
+  $('#dvNow').textContent=nm(i);
+  $('#dvNext').innerHTML=(F.gps?`faltam <b>${km(dist)}</b>`:`<b>${km(dist)}</b> depois do ponto ${i}`)+(i<n-1?` · depois: ${esc(nm(i+1))}`:' · fim do trajeto');
+  $('#dvBar').style.width=(100*F.s/g.len)+'%';
+  $('#dvPrev').disabled=i<=1;$('#dvGo').textContent=i<n-1?'Próximo ponto ›':'Concluir';
+  const tb=$('#dvTurn');
+  if(F.gps&&F.gps.d>70){tb.className='dv-turn off';$('#dvAr').textContent='⚠';$('#dvTurnT').textContent='Fora do itinerário';$('#dvTurnD').textContent=`a ${km(F.gps.d)} da rota — volte para o trajeto azul`}
+  else{const t=g.turns.find(t=>t.s>F.s+8);tb.className='dv-turn';
+    if(t&&t.s-F.s<1500){const [a,txt]=turnTxt(t.d);$('#dvAr').textContent=a;$('#dvTurnT').textContent=txt;$('#dvTurnD').textContent='em '+km(t.s-F.s)}
+    else{$('#dvAr').textContent='↑';$('#dvTurnT').textContent='Siga em frente';$('#dvTurnD').textContent=t?'por '+km(t.s-F.s):'até o fim do trajeto'}}
+  $('#dvMaps').href=gmUrl(g,F.s,Math.min(g.len,F.s+1500),!!F.gps);
+  const [,sla,slo]=D.S[P.st[i]],c=F.me||ll(g.at(F.s));
+  if(F.map){F.map.sel(i);const m=F.map.m;
+    if(F.me){if(!F.meMk){F.acc=L.circle(F.me,{radius:F.gps.acc,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(m);F.meMk=L.circleMarker(F.me,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(m)}else{F.meMk.setLatLng(F.me);F.acc.setLatLng(F.me).setRadius(F.gps.acc)}F.meMk.bringToFront()}
+    else if(F.meMk){F.meMk.remove();F.acc.remove();F.meMk=null}
+    if(F.auto)m.fitBounds(L.latLngBounds([c,[sla,slo]]),{paddingTopLeft:[40,130],paddingBottomRight:[70,40],maxZoom:17,animate:true})}
+  else{const s=$('#dvsvg');if(s){const mla=(c[0]+sla)/2,mlo=(c[1]+slo)/2,h=Math.max(.0035,Math.abs(c[0]-sla)*.8,Math.abs(c[1]-slo)*.8);
+    svgDraw(s,P,{sel:P.st[i],me:c,view:[mla-h,mla+h,mlo-h,mlo+h],noLabels:true})}}
+}
+$('#dvX').onclick=closeDrive;
+$('#dvPrev').onclick=()=>{if(F.cur>1){if(F.gps)stopGps();F.cur--;F.auto=true;renderDrive()}};
+$('#dvGo').onclick=()=>{const n=fP().st.length;if(F.cur<n-1){if(F.gps)stopGps();F.cur++;F.auto=true;renderDrive()}else closeDrive()};
+$('#dvGpsBtn').onclick=()=>{if(F.watch!=null){stopGps();store.set('gps','0');renderDrive()}else{F.auto=true;startGps()}};
+$('#dvCenter').onclick=()=>{F.auto=true;renderDrive()};
+addEventListener('keydown',e=>{if(!F.on)return;if(e.key==='ArrowRight')$('#dvGo').click();if(e.key==='ArrowLeft')$('#dvPrev').click();if(e.key==='Escape')closeDrive()});
+addEventListener('resize',()=>{if(F.on&&!F.map)renderDrive()});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-line],[data-dir],[data-vk],[data-day],[data-i],#follow');if(!b)return;
+  const b=e.target.closest('[data-line],[data-dir],[data-vk],[data-day],[data-i],#follow,#kml');if(!b)return;
   if(b.dataset.line){openLine(b.dataset.line,b.dataset.stop);return}
-  if(b.dataset.dir!==undefined){const d=+b.dataset.dir;if(d===S.dir)return;S.dir=d;const L=LINES[S.line];S.vk=(Object.values(L.vars).find(v=>v.d===d&&v.main)||Object.values(L.vars).find(v=>v.d===d)).k;S.stop=null;view=null;store.set('vk-'+S.line,S.vk);renderLine();return}
+  if(b.dataset.dir!==undefined){const d=+b.dataset.dir;if(d===S.dir)return;S.dir=d;const Ln=LINES[S.line];S.vk=(Object.values(Ln.vars).find(v=>v.d===d&&v.main)||Object.values(Ln.vars).find(v=>v.d===d)).k;S.stop=null;view=null;store.set('vk-'+S.line,S.vk);renderLine();return}
   if(b.dataset.vk){S.moreOpen=false;S.vk=b.dataset.vk;S.stop=null;view=null;store.set('vk-'+S.line,S.vk);renderLine();return}
   if(b.dataset.day){S.day=b.dataset.day;renderLine();return}
-  if(b.id==='follow'){drive(true);return}
-  if(b.dataset.i!==undefined)pickStop(+b.dataset.i,b.tagName==='circle');
+  if(b.id==='follow'){openDrive();return}
+  if(b.id==='kml'){const V=LINES[S.line].vars[S.vk],blob=new Blob([kml(V)],{type:'application/vnd.google-earth.kml+xml'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=`Linha ${S.line} ${V.d?'Volta':'Ida'} - ${V.label.replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()}.kml`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
+  if(b.dataset.i!==undefined&&!b.closest('#drive'))pickStop(+b.dataset.i,b.tagName==='circle');
 });
 $('#q').oninput=renderList;
-$('#back').onclick=()=>{if(location.hash)history.back();else{show('home')}};
+$('#back').onclick=()=>{if(location.hash)history.back();else show('home')};
 addEventListener('popstate',route);
-function route(){const m=location.hash.match(/^#linha-(\d{3})$/);if(m&&LINES[m[1]]){if(S.line!==m[1]||$('#linev').classList.contains('hidden'))openLine(m[1])}else{drive(false);show('home');renderList()}}
+function route(){if(F.on)closeDrive();const m=location.hash.match(/^#linha-(\d{3})$/);if(m&&LINES[m[1]]){if(S.line!==m[1]||$('#linev').classList.contains('hidden'))openLine(m[1])}else{show('home');renderList()}}
 
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;build();D.P.forEach((p,i)=>p.__i=i);renderList();route()})
+const go=()=>fetch('data.json').then(r=>r.json()).then(j=>{D=j;build();renderList();route()})
 .catch(()=>{$('#list').innerHTML='<p class="empty">Não foi possível carregar as linhas. Recarregue a página.</p>'});
+if(STREETS&&!window.L)addEventListener('load',go,{once:true});else go();
 }
 </script>
-<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})</script>
 </body>
 </html>
