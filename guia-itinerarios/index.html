@@ -3,171 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Guia de Itinerários</title>
-<meta name="theme-color" content="#0a56c2">
+<title>Guia de Linhas Pinda</title>
+<meta name="theme-color" content="#e8501f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* VOICE: calmo e direto, como a placa de itinerário na porta do ônibus — lido de relance pelo motorista
-   IDEA: a placa de itinerário: número grande da linha e a sequência de pontos numerada; no modo seguir, um navegador de bordo
-   PICTURE: traçado da linha no mapa de ruas, linha do tempo vertical dos pontos
-   COLOUR and TYPE: branco, tinta quase preta, azul de sinalização, amarelo só no número e no ponto atual; Barlow Condensed + Inter
-   LAYOUT: lista de linhas → tela da linha (sentido, trajeto, mapa, itinerário, horários) → seguir itinerário em tela cheia */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--soft:light-dark(#f3f5f8,#171b22);--ink:light-dark(#111418,#eceff3);--mute:light-dark(#6a7380,#8d97a5);--line:light-dark(#e4e8ee,#252b35);--blue:light-dark(#0a56c2,#5c9cff);--yel:#ffcc00;--red:light-dark(#c8261a,#ff6b5c);--net:light-dark(#e3e7ec,#262d38)}
+/* VOICE: família Jota (Jota Guia, Jota Cálculos): cabeçalho branco com faixa em degradê, cartões arredondados, linguagem direta para motorista
+   IDEA: a placa de itinerário do ônibus que vira navegador de bordo — número da linha, sequência de pontos, curva a curva
+   PICTURE: abertura com o ônibus percorrendo o traçado; na linha, o trajeto no mapa de ruas e a linha do tempo dos pontos
+   COLOUR and TYPE: degradê laranja→vermelho (identidade do Guia de Linhas), amarelo #ffd27a de destaque, tinta azul-marinho; Plus Jakarta Sans
+   LAYOUT: tela inicial (destaque + linhas) → linha (sentido, trajeto, mapa, itinerário, horários) → seguir itinerário em tela cheia */
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f2,#120f0e);--panel:light-dark(#ffffff,#1b1716);--ink:light-dark(#1d2330,#f2eeec);--soft:light-dark(#646b78,#b3aaa6);--line:light-dark(#e8e4e0,#2e2725);--sea:light-dark(#fff3ec,#2a1d18);--acc:#e8501f;--acc2:light-dark(#c63d14,#ff8a5c);--gold:#ffd27a;--ok:#10966e;--red:#d7261e;--grad:linear-gradient(135deg,#ff8a1f,#e23b2e);--net:light-dark(#e6e1dc,#2c2523)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px * var(--z,1))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.cond{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1}
-.badge{display:inline-grid;place-items:center;flex:none;width:58px;height:44px;border-radius:8px;background:var(--yel);color:#111;font:700 26px/1 "Barlow Condensed",sans-serif}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num{display:inline-grid;place-items:center;flex:none;min-width:3.4rem;height:2.7rem;padding:0 .4rem;border-radius:.7rem;background:var(--grad);color:#fff;font:800 1.35rem/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;box-shadow:0 3px 8px #e23b2e33}
 .hidden{display:none!important}
-.leaflet-container{background:var(--soft);font:inherit}
+.leaflet-container{background:var(--sea);font:inherit}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#e23b2e"/></linearGradient>
+<symbol id="logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="url(#lg)"/><path d="M34 22V48H66V78" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/><circle cx="34" cy="48" r="5.5" fill="#e8501f" stroke="#fff" stroke-width="3.5"/><circle cx="66" cy="48" r="5.5" fill="#e8501f" stroke="#fff" stroke-width="3.5"/><circle cx="34" cy="22" r="8.5" fill="#ffd27a" stroke="#1d2330" stroke-width="3"/><circle cx="66" cy="78" r="8.5" fill="#ffd27a" stroke="#1d2330" stroke-width="3"/></symbol>
+<symbol id="bus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="15" rx="3" fill="#fff"/><rect x="5" y="6" width="14" height="6" rx="1" fill="#e8501f"/><circle cx="7.5" cy="15" r="1.3" fill="#1d2330"/><circle cx="16.5" cy="15" r="1.3" fill="#1d2330"/><rect x="5" y="18" width="3" height="3" rx="1" fill="#fff"/><rect x="16" y="18" width="3" height="3" rx="1" fill="#fff"/></symbol>
+</defs></svg>
+
 <style>
-.bar{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.bar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);min-height:64px}
-.bar h1{margin:0;font-size:18px;font-weight:700}
-.bar h1 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
-.back{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);font-size:22px;line-height:1}
+#splash{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#ff9a3c 0,#f0601f 42%,#c9281f 100%);transition:opacity .8s,visibility .8s}
+#splash.out{opacity:0;visibility:hidden}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center;color:#fff}
+.sp-logo{width:clamp(130px,36vw,190px);height:auto;filter:drop-shadow(0 14px 30px #0005);animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
+.sp-route{width:clamp(220px,64vw,340px);height:56px;overflow:visible}
+.sp-route .rt{fill:none;stroke:#ffffffcc;stroke-width:4;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.4s .5s ease-out forwards}
+.sp-route .st{fill:#ffd27a;stroke:#1d2330;stroke-width:2;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .35s ease-out forwards}
+.sp-route .bus{offset-path:path("M10 40 C 60 40, 70 14, 120 14 S 180 40, 230 40 S 300 14, 330 14");offset-rotate:0deg;animation:drive 2.6s .7s cubic-bezier(.45,.05,.4,1) both}
+.sp-name{font:800 clamp(28px,8.4vw,44px)/1.05 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;animation:rise .7s .35s ease-out both}.sp-name b{color:#ffd27a;font-weight:800}
+.sp-in p{margin:0;color:#fff1e8;font:500 16px 'Plus Jakarta Sans',sans-serif;animation:rise .7s .55s ease-out both}
+.sp-bar{width:160px;height:4px;border-radius:4px;background:#ffffff40;overflow:hidden}.sp-bar i{display:block;height:100%;width:0;background:#ffd27a;border-radius:4px;animation:fill 3.6s ease-out forwards}
+.sp-ver{color:#ffe0cc;font:600 13px 'Plus Jakarta Sans',sans-serif}
+@keyframes fill{to{width:100%}}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes drive{from{offset-distance:0%}to{offset-distance:100%}}
 </style>
-<header class="bar"><div class="bar-in">
+<div id="splash" aria-hidden="true"><div class="sp-in">
+  <svg class="sp-logo" viewBox="0 0 100 100"><use href="#logo"/></svg>
+  <div class="sp-name">Guia de <b>Linhas Pinda</b></div>
+  <p>Itinerários das linhas urbanas, ponto a ponto</p>
+  <svg class="sp-route" viewBox="0 0 340 56"><path class="rt" d="M10 40 C 60 40, 70 14, 120 14 S 180 40, 230 40 S 300 14, 330 14"/>
+    <circle class="st" cx="10" cy="40" r="6" style="animation-delay:.6s"/><circle class="st" cx="120" cy="14" r="6" style="animation-delay:1.1s"/><circle class="st" cx="230" cy="40" r="6" style="animation-delay:1.6s"/><circle class="st" cx="330" cy="14" r="6" style="animation-delay:2.1s"/>
+    <g class="bus"><svg x="-13" y="-13" width="26" height="26"><use href="#bus"/></svg></g></svg>
+  <div class="sp-bar"><i></i></div><small class="sp-ver">Versão 1226.01</small>
+</div></div>
+
+<style>
+.top{position:sticky;top:0;z-index:1000;background:var(--panel);border-bottom:3px solid;border-image:var(--grad) 1;box-shadow:0 1px 8px #1d233014;padding-top:env(safe-area-inset-top)}
+.top-in{max-width:1240px;margin:0 auto;height:60px;display:flex;align-items:center;gap:10px;padding:0 max(3vw,12px)}
+.brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;min-height:44px;min-width:0;text-align:left}
+.brand svg{width:40px;height:40px;flex:none}
+.wmt{font:800 1.25rem/1.05 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wmt b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wmt small{display:block;font:600 .75rem 'Plus Jakarta Sans',sans-serif;color:var(--soft);letter-spacing:0}
+.back{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:1.4rem;line-height:1;font-weight:700}
+.zb{margin-left:auto;display:flex;gap:6px;flex:none}
+.zb button{min-width:42px;min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-weight:700;padding:0 8px}
+@media(max-width:420px){.wmt{font-size:1.08rem}.brand svg{width:34px;height:34px}}
+</style>
+<header class="top"><div class="top-in">
   <button class="back hidden" id="back" aria-label="Voltar para as linhas">‹</button>
-  <h1 id="ttl">Guia de itinerários<small>Viva Pinda · linhas urbanas</small></h1>
+  <button class="brand" id="home-b" type="button" title="Tela inicial"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><span class="wmt" id="ttl">Guia de <b>Linhas Pinda</b></span></button>
+  <div class="zb"><button id="zm" aria-label="Diminuir tamanho">A−</button><button id="zp" aria-label="Aumentar tamanho" style="font-size:1.15rem">A+</button></div>
 </div></header>
 
 <style>
-.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 48px}
-.search{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 16px;background:var(--soft);font-size:16px}
-.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:16px}
-.ln{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;min-height:72px}
-.ln:hover{border-color:var(--blue)}
-.ln b{display:block;font-size:17px;font-weight:600;line-height:1.25}
-.ln small{display:block;color:var(--mute);font-size:13.5px}
-.sec{font-size:13px;font-weight:600;color:var(--mute);margin:22px 0 4px}
-.empty{color:var(--mute);padding:16px 2px}
-.foot{color:var(--mute);font-size:13px;margin-top:32px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 48px}
+.hero{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:var(--grad);color:#fff;box-shadow:0 8px 22px #e23b2e2e;animation:rise .5s ease-out both}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:#ffffff18}
+.hero svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 4px 10px #0004)}
+.hero h2{margin:0 0 4px;font:800 1.4rem/1.15 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
+.hero p{margin:0;font-size:.9rem;opacity:.95}
+.stats{display:flex;gap:16px;margin-top:8px;font-size:.82rem;font-weight:600;flex-wrap:wrap}.stats b{font-size:1.05rem;font-weight:800;margin-right:3px}
+.search{position:relative;display:block;margin:16px 0 4px}
+.search input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 16px 0 46px;background:var(--panel);font-size:16px}
+.search svg{position:absolute;left:15px;top:15px;width:22px;height:22px;stroke:var(--soft);fill:none;stroke-width:2.2;stroke-linecap:round}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin-top:12px}
+.ln{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:left;min-height:76px;box-shadow:0 1px 3px #1d233012;transition:border-color .15s,box-shadow .15s,transform .15s;animation:rise .45s ease-out both}
+.ln:hover{border-color:var(--acc);box-shadow:0 6px 16px #e8501f22;transform:translateY(-1px)}
+.ln b{display:block;font-size:1.02rem;font-weight:700;line-height:1.25}
+.ln small{display:block;color:var(--soft);font-size:.83rem;font-weight:500}
+.ln .go{margin-left:auto;color:var(--soft);font-size:1.4rem}
+.sec{font-size:.8rem;font-weight:700;color:var(--soft);margin:22px 2px 0}
+.empty{color:var(--soft);padding:16px 2px}
+.foot{color:var(--soft);font-size:.8rem;margin-top:28px;text-align:center}
+.appdl{display:flex;gap:12px;align-items:center;margin-top:18px;padding:14px;border-radius:14px;border:1.5px dashed var(--acc);background:var(--sea);text-decoration:none;color:var(--ink)}
+.appdl svg{flex:none}.appdl b{display:block}.appdl span span{font-size:.83rem;color:var(--soft)}
 </style>
 <main class="wrap" id="home">
-  <input class="search" id="q" type="search" placeholder="Buscar linha ou ponto (ex.: 005, Rodoviária, Shopping)" autocomplete="off" aria-label="Buscar linha ou ponto">
+  <section class="hero"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div><h2>Itinerários das linhas</h2><p>Escolha a linha, veja o trajeto ponto a ponto e siga com o GPS.</p><div class="stats" id="stats"></div></div></section>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar linha ou ponto (ex.: 005, Rodoviária)" autocomplete="off" aria-label="Buscar linha ou ponto"></label>
   <div id="list"><p class="empty">Carregando linhas…</p></div>
-  <p class="foot" id="appdl" style="display:none"><a class="btn" href="Guia%20de%20Itinerarios.apk">Baixar o app para Android</a></p>
-  <p class="foot">Itinerários e horários tirados do GTFS da operação. Criado por Jota.</p>
+  <a class="appdl hidden" id="appdl" href="Guia%20de%20Linhas%20Pinda.apk"><svg viewBox="0 0 100 100" width="44" height="44"><use href="#logo"/></svg><span><b>Baixar o app para Android</b><span>Guia de Linhas Pinda · versão 1226.01</span></span></a>
+  <p class="foot">Guia de Linhas Pinda · versão 1226.01 · Viva Pinda · Criado por Jota</p>
 </main>
 
 <style>
-.lv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
-@media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr);gap:18px}}
-@media(min-width:901px){#lvL{position:sticky;top:84px}}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:start}
+@media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(min-width:901px){#lvL{position:sticky;top:80px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px #1d233010;animation:rise .4s ease-out both}
 .hd{display:flex;gap:14px;align-items:center}
-.hd .badge{width:72px;height:56px;font-size:34px}
-.hd h2{margin:0;font-size:clamp(24px,3.6vw,32px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin-top:18px}
-.seg button{height:46px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hd .num{min-width:4.4rem;height:3.4rem;font-size:1.8rem;border-radius:.9rem}
+.hd h2{margin:0;font-size:clamp(1.4rem,3.4vw,1.9rem);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.hd p{margin:2px 0 0;color:var(--soft);font-size:.85rem;font-weight:500}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:16px}
+.seg button{border:0;background:var(--panel);min-height:46px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .seg button:disabled{opacity:.35;cursor:default}
 .vars{display:grid;gap:8px;margin-top:12px}
-.var{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.var{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel)}
 .var .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
-.var[aria-pressed=true]{border-color:var(--blue)}
-.var[aria-pressed=true] .dot{border:6px solid var(--blue)}
-.var b{font-weight:600;display:block;line-height:1.3}
-.var small{color:var(--mute);font-size:13.5px;display:block}
-.more summary,.gm summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600;font-size:14.5px;padding:0 4px}
-.more summary::before,.gm summary::before{content:"▸";transition:transform .15s}
-.more[open] summary::before,.gm[open] summary::before{transform:rotate(90deg)}
-.tag{display:inline-block;font-size:11.5px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
-.fig{position:relative;height:clamp(280px,42vh,440px);border-radius:14px;overflow:hidden;background:var(--soft);margin-top:18px;isolation:isolate}
+.var[aria-pressed=true]{border-color:var(--acc);background:var(--sea)}
+.var[aria-pressed=true] .dot{border:6px solid var(--acc)}
+.var b{font-weight:700;display:block;line-height:1.3}
+.var small{color:var(--soft);font-size:.83rem;display:block}
+details.more summary,details.gm summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--acc2);font-weight:700;font-size:.9rem;padding:0 4px}
+details.more summary::before,details.gm summary::before{content:"▸";transition:transform .15s}
+details[open].more summary::before,details[open].gm summary::before{transform:rotate(90deg)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--grad);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.fig{position:relative;height:clamp(280px,42vh,440px);border-radius:16px;overflow:hidden;background:var(--sea);margin-top:14px;isolation:isolate;border:1px solid var(--line)}
 .fig>svg,.fig>.lm{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .zm{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:500}
-.zm button{width:40px;height:40px;border:0;border-radius:10px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:20px;font-weight:600}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
-.gm{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.zm button{width:42px;height:42px;border:0;border-radius:12px;background:var(--panel);box-shadow:0 2px 6px #0003;font-size:1.25rem;font-weight:700}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:.95rem;text-decoration:none;color:var(--ink);text-align:center}
+.btn svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{grid-column:1/-1;background:var(--grad);border:0;color:#fff;box-shadow:0 3px 0 #a52a17;font-size:1.05rem;min-height:56px}
+.gm{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--panel)}
 .gm ol{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
-.gm a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:14.5px}
-.gm a b{font-weight:600}.gm a span{color:var(--mute);font-size:13px;white-space:nowrap}
-.gm p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.gm a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;background:var(--sea);color:var(--ink);text-decoration:none;font-size:.9rem}
+.gm a b{font-weight:700}.gm a span{color:var(--soft);font-size:.8rem;white-space:nowrap}
+.gm p{margin:0 0 8px;color:var(--soft);font-size:.8rem}
 </style>
-<main class="wrap hidden" id="linev">
-  <div class="lv"><div id="lvL"></div><div id="lvR"></div></div>
-</main>
+<main class="wrap hidden" id="linev"><div class="lv"><div id="lvL"></div><div id="lvR"></div></div></main>
 
 <style>
-.it-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
-.it-h h3{margin:0;font-size:19px;font-weight:700}
-.it-h span{color:var(--mute);font-size:14px}
+.it-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.it-h h3{margin:0;font-size:1.15rem;font-weight:800}
+.it-h span{color:var(--soft);font-size:.85rem;font-weight:600}
 ol.it{list-style:none;margin:0;padding:0}
-ol.it li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 4px 10px 0;cursor:pointer;border-radius:10px}
-ol.it li::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:2px;background:var(--blue);opacity:.35}
+ol.it li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:start;padding:9px 6px 9px 0;cursor:pointer;border-radius:10px}
+ol.it li::before{content:"";position:absolute;left:15.5px;top:0;bottom:0;width:3px;background:var(--acc);opacity:.3}
 ol.it li:first-child::before{top:22px}ol.it li:last-child::before{bottom:calc(100% - 22px)}
-ol.it .n{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bg);border:2px solid var(--blue);font-size:13px;font-weight:700;color:var(--blue)}
-ol.it li.end .n{background:var(--blue);color:#fff}
-ol.it .nm{font-weight:500;padding-top:5px;line-height:1.35}
-ol.it .nm small{display:block;color:var(--mute);font-size:13px;font-weight:400}
-ol.it .t{padding-top:6px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-ol.it li.sel{background:color-mix(in srgb,var(--yel) 30%,transparent)}
-ol.it li.sel .n{background:var(--yel);border-color:#111;color:#111}
-.term{font-size:11.5px;font-weight:700;color:#111;background:var(--yel);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
-details.hr{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
-details.hr summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:17px}
-details.hr summary::after{content:"+";font-size:24px;color:var(--mute)}
+ol.it .n{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--panel);border:2.5px solid var(--acc);font-size:.8rem;font-weight:800;color:var(--acc2)}
+ol.it li.end .n{background:var(--grad);border-color:transparent;color:#fff}
+ol.it .nm{font-weight:600;padding-top:5px;line-height:1.35}
+ol.it .nm small{display:block;color:var(--soft);font-size:.8rem;font-weight:500}
+ol.it .t{padding-top:6px;color:var(--soft);font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.it li.sel{background:color-mix(in srgb,var(--gold) 38%,transparent)}
+ol.it li.sel .n{background:var(--gold);border-color:#1d2330;color:#1d2330}
+.term{font-size:.7rem;font-weight:800;color:#1d2330;background:var(--gold);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+details.hr summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:800;font-size:1.05rem}
+details.hr summary::after{content:"+";font-size:1.5rem;color:var(--soft)}
 details.hr[open] summary::after{content:"−"}
 .days{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
-.days button{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
-.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:.85rem}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-.times span{display:grid;place-items:center;height:42px;border-radius:9px;background:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
-.times span small{display:block;font-size:10.5px;font-weight:500;color:var(--mute);line-height:1;margin-top:-4px}
-.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.times span{display:grid;place-items:center;height:42px;border-radius:10px;background:var(--sea);font-weight:700;font-variant-numeric:tabular-nums}
+.times span small{display:block;font-size:.65rem;font-weight:600;color:var(--soft);line-height:1;margin-top:-4px}
+.note{color:var(--soft);font-size:.8rem;margin:10px 0 0}
 </style>
 
 <style>
-.drive{position:fixed;inset:0;z-index:2000;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto}
-@media(min-width:900px) and (min-aspect-ratio:4/3){.drive{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 420px}}
-.dv-map{position:relative;isolation:isolate;background:var(--soft)}
+.drive{position:fixed;inset:0;z-index:2000;background:var(--panel);display:grid;grid-template-rows:minmax(0,1fr) auto}
+@media(min-width:900px) and (min-aspect-ratio:4/3){.drive{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 430px}}
+.dv-map{position:relative;isolation:isolate;background:var(--sea)}
 .dv-map>svg,.dv-map>.lm{position:absolute;inset:0;width:100%;height:100%}
 .dv-fl{position:absolute;z-index:600;display:flex;gap:8px}
-.dv-fl button{height:46px;min-width:46px;padding:0 14px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.2);font-weight:600;font-size:15px}
-.dv-turn{position:absolute;z-index:600;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;background:var(--blue);color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.dv-turn .ar{font-size:44px;line-height:1;width:48px;text-align:center;flex:none}
-.dv-turn b{display:block;font-size:clamp(20px,5vw,26px);line-height:1.15}
-.dv-turn span{font-size:16px;opacity:.9;font-variant-numeric:tabular-nums}
+.dv-fl button{height:46px;min-width:46px;padding:0 14px;border:0;border-radius:12px;background:var(--panel);box-shadow:0 2px 8px #0003;font-weight:700;font-size:.92rem}
+.dv-turn{position:absolute;z-index:600;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;background:var(--grad);color:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 6px 18px #0004;animation:rise .3s ease-out}
+.dv-turn .ar{font-size:2.8rem;line-height:1;width:52px;text-align:center;flex:none;font-weight:700}
+.dv-turn b{display:block;font-size:clamp(1.25rem,5vw,1.6rem);line-height:1.15;font-weight:800}
+.dv-turn span{font-size:1rem;opacity:.95;font-weight:600;font-variant-numeric:tabular-nums}
 .dv-turn.off{background:var(--red)}
-.dv-panel{padding:16px max(4vw,16px) max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:12px;align-content:start;background:var(--bg)}
-.dv-l{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-weight:600}
-.dv-now{font-size:clamp(24px,6vw,36px);font-weight:700;line-height:1.1;letter-spacing:-.01em}
-.dv-sub{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.dv-panel{padding:14px max(4vw,14px) max(14px,env(safe-area-inset-bottom));border-top:3px solid;border-image:var(--grad) 1;display:grid;gap:10px;align-content:start;background:var(--panel)}
+.dv-l{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-size:.85rem;font-weight:700}
+.dv-l>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-now{font-size:clamp(1.45rem,6vw,2.1rem);font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.dv-sub{color:var(--soft);font-size:.92rem;font-weight:600;font-variant-numeric:tabular-nums}
 .dv-sub b{color:var(--ink)}
-.dv-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
-.dv-bar i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.dv-bar{height:6px;border-radius:3px;background:var(--sea);overflow:hidden}
+.dv-bar i{display:block;height:100%;background:var(--grad);transition:width .25s}
 .dv-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dv-nav button,.dv-nav a{height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;display:grid;place-items:center;text-decoration:none;color:var(--ink)}
-.dv-nav .go{background:var(--blue);border-color:var(--blue);color:#fff}
-.gps{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.gps i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
-.gps.on i{background:#1aa35a}.gps.bad i{background:var(--red)}
+.dv-nav button,.dv-nav a{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);font-size:.95rem;font-weight:800;display:grid;place-items:center;text-decoration:none;color:var(--ink);text-align:center;padding:0 6px}
+.dv-nav button:disabled{opacity:.4}
+.dv-nav .go{background:var(--grad);border:0;color:#fff;box-shadow:0 3px 0 #a52a17}
+.dv-nav .gps-on{background:var(--ok);border-color:var(--ok);color:#fff}
+.gps{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.gps i{width:9px;height:9px;border-radius:50%;background:var(--soft)}
+.gps.on i{background:var(--ok);box-shadow:0 0 0 3px #10966e33}.gps.bad i{background:var(--red)}
+.me-ar{width:34px;height:34px;transition:transform .4s}
 </style>
 <div class="drive hidden" id="drive" role="dialog" aria-label="Seguir itinerário">
   <div class="dv-map" id="dvMapBox">
     <div class="dv-turn" id="dvTurn"><span class="ar" id="dvAr">↑</span><div><b id="dvTurnT">Siga o itinerário</b><span id="dvTurnD"></span></div></div>
-    <div class="dv-fl" style="left:12px;bottom:12px"><button id="dvX">✕ Fechar</button></div><div class="dv-fl" style="right:12px;bottom:28px"><button id="dvCenter">Centralizar</button></div>
+    <div class="dv-fl" style="left:12px;bottom:12px"><button id="dvX">✕ Fechar</button><button id="dvVoz">🔊 Voz</button></div>
+    <div class="dv-fl" style="right:12px;bottom:28px"><button id="dvCenter">Centralizar</button></div>
   </div>
   <div class="dv-panel">
     <div class="dv-l"><span id="dvLine"></span><span class="gps" id="dvGps"><i></i><span>GPS desligado</span></span></div>
     <div><div class="dv-sub" id="dvStep"></div><div class="dv-now" id="dvNow"></div><div class="dv-sub" id="dvNext"></div></div>
     <div class="dv-bar"><i id="dvBar"></i></div>
     <div class="dv-nav"><button id="dvPrev">‹ Ponto anterior</button><button class="go" id="dvGo">Próximo ponto ›</button>
-      <button id="dvGpsBtn">Ligar GPS</button><a id="dvMaps" target="_blank" rel="noopener">Google Maps</a></div>
+      <button id="dvGpsBtn">📍 Ligar GPS</button><a id="dvMaps" target="_blank" rel="noopener">Seguir no Google Maps</a></div>
   </div>
 </div>
 
@@ -178,22 +234,31 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const norm=s=>s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const km=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const fala=m=>m<1000?Math.round(m/10)*10+' metros':(m/1000).toFixed(1).replace('.',',')+' quilômetros';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const DAYS=[['util','Dias úteis'],['sab','Sábado'],['dom','Domingo']];
 const STREETS=/github\.io$|^localhost$|^127\./.test(location.hostname);
-const useLeaf=()=>STREETS&&window.L;
 const APP=window.JotaApp||null;
+const useLeaf=()=>STREETS&&window.L;
 let D,LINES={},S={line:null,dir:0,vk:null,stop:null,day:null},view=null,lmap=null;
+
+/* abertura (4 s) e tamanho do texto */
+const splash=$('#splash'),t0=Date.now();let ready=false;
+const hideSplash=()=>{if(!splash.isConnected)return;splash.classList.add('out');setTimeout(()=>splash.remove(),900)};
+splash.onclick=()=>{if(ready)hideSplash()};
+let Z=+store.get('zoom')||1;const setZ=z=>{Z=Math.max(.85,Math.min(1.35,Math.round(z*100)/100));document.documentElement.style.setProperty('--z',Z);store.set('zoom',Z)};setZ(Z);
+$('#zm').onclick=()=>setZ(Z-.08);$('#zp').onclick=()=>setZ(Z+.08);
 
 const isTerm=nm=>/RODOVI|BAR[AÃ]O HOMEM/i.test(nm);
 const dayOf=s=>{const f=D.C[s][0];return f[6]==='1'?'dom':f[5]==='1'?'sab':'util'};
 const subDay=s=>{const f=D.C[s][0].slice(0,5);return f==='11110'?'seg–qui':f==='00001'?'sex':''};
 const todayDay=()=>{const d=new Date().getDay();return d===0?'dom':d===6?'sab':'util'};
 
-/* ---------- geometria do trajeto (metros) ---------- */
+/* geometria do trajeto (metros) */
 const KX=Math.cos(22.92*Math.PI/180)*111320,KY=110540;
 const xy=(la,lo)=>[lo*KX,la*KY],ll=([x,y])=>[y/KY,x/KX];
 const bs=(a,v)=>{let l=0,h=a.length-1;while(l<h){const m=(l+h+1)>>1;if(a[m]<=v)l=m;else h=m-1}return l};
+const brg=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI;
 function geo(p){
   const P=D.P[p];if(P.g)return P.g;
   const pts=P.c.map(([a,b])=>xy(a,b)),cum=[0];
@@ -201,25 +266,26 @@ function geo(p){
   const g={pts,cum,len:cum.at(-1)};
   g.at=s=>{s=Math.max(0,Math.min(g.len,s));const i=bs(cum,s);if(i>=pts.length-1)return pts.at(-1);const t=(s-cum[i])/((cum[i+1]-cum[i])||1);return [pts[i][0]+t*(pts[i+1][0]-pts[i][0]),pts[i][1]+t*(pts[i+1][1]-pts[i][1])]};
   g.proj=(q,from=0,to=pts.length-1)=>{let best=null;for(let i=Math.max(0,from);i<Math.min(to,pts.length-1);i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;let t=L2?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(a[0]+t*dx-q[0],a[1]+t*dy-q[1]);if(!best||d<best.d)best={i,d,s:cum[i]+t*Math.sqrt(L2)}}return best};
-  let lo=0;g.stopS=P.st.map((id,k)=>{const q=xy(D.S[id][1],D.S[id][2]);let r=null;
+  let lo=0;g.stopS=P.st.map(id=>{const q=xy(D.S[id][1],D.S[id][2]);let r=null;
     for(let i=lo;i<pts.length-1;i++){const c=g.proj(q,i,i+1);if(!r||c.d<r.d)r=c;if(r.d<30&&i>r.i+25)break}
-    if(!r)r={i:lo,s:cum[lo],d:0};lo=r.i;return r.s});
+    if(!r)r={i:lo,s:cum[lo]};lo=r.i;return r.s});
   for(let k=1;k<g.stopS.length;k++)if(g.stopS[k]<g.stopS[k-1])g.stopS[k]=g.stopS[k-1];
-  const brg=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI,cand=[];
+  const cand=[];
   for(let i=1;i<pts.length-1;i++){const s=cum[i];if(s<15||s>g.len-15)continue;let d=brg(pts[i],g.at(s+25))-brg(g.at(s-25),pts[i]);d=((d+540)%360)-180;if(Math.abs(d)>=35)cand.push({s,d})}
   g.turns=[];for(const c of cand){const l=g.turns.at(-1);if(l&&c.s-l.s<35){if(Math.abs(c.d)>Math.abs(l.d))Object.assign(l,c)}else g.turns.push({...c})}
+  g.dir=s=>brg(g.at(s-10),g.at(s+15));
   return P.g=g;
 }
 function turnTxt(d){const a=Math.abs(d),r=d>0;if(a>=140)return ['⮌','Faça o retorno'];if(a>=60)return [r?'↱':'↰',r?'Vire à direita':'Vire à esquerda'];return [r?'↗':'↖',r?'Curva à direita':'Curva à esquerda']}
 
-/* ---------- Google Maps por trechos e KML ---------- */
+/* Google Maps por trechos e KML */
 const f6=([la,lo])=>la.toFixed(6)+','+lo.toFixed(6);
 function gmUrl(g,s0,s1,fromHere){const w=[1,2,3].map(k=>f6(ll(g.at(s0+(s1-s0)*k/4))));
-  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(fromHere?'':'&origin='+f6(ll(g.at(s0))))+'&destination='+f6(ll(g.at(s1)))+'&waypoints='+encodeURIComponent(w.join('|'))}
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(fromHere?'':'&origin='+f6(ll(g.at(s0))))+'&destination='+f6(ll(g.at(s1)))+'&waypoints='+encodeURIComponent(w.join('|'))+(fromHere?'&dir_action=navigate':'')}
 function trechos(p){const g=geo(p),P=D.P[p],n=Math.max(1,Math.round(g.len/1400)),L2=g.len/n,out=[];
   for(let k=0;k<n;k++){const s0=k*L2,s1=(k+1)*L2;let a=g.stopS.findIndex(s=>s>=s0-1);let b=g.stopS.findLastIndex(s=>s<=s1+1);if(a<0)a=P.st.length-1;if(b<a)b=a;out.push({k,a,b,url:gmUrl(g,s0,s1)})}return out}
 function kml(V){const P=D.P[V.p],Ln=LINES[S.line],nm=`${Ln.num} ${Ln.name} — ${V.d?'Volta':'Ida'} — ${V.label}`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(nm)}</name><Style id="r"><LineStyle><color>ffc2560a</color><width>6</width></LineStyle></Style>
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(nm)}</name><Style id="r"><LineStyle><color>ff1f50e8</color><width>6</width></LineStyle></Style>
 <Placemark><name>${esc(nm)}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${P.c.map(([a,b])=>b+','+a+',0').join(' ')}</coordinates></LineString></Placemark>
 ${P.st.map((id,i)=>`<Placemark><name>${i+1}. ${esc(D.S[id][0])}</name><Point><coordinates>${D.S[id][2]},${D.S[id][1]},0</coordinates></Point></Placemark>`).join('\n')}
 </Document></kml>`}
@@ -242,24 +308,26 @@ function build(){
     for(const d of [0,1]){const vs=Object.values(Ln.vars).filter(v=>v.d===d).sort((a,b)=>b.trips.length-a.trips.length);if(vs[0])vs[0].main=true}
   }
   D.byStop={};D.P.forEach((p,i)=>{p.i=i;p.st.forEach(s=>(D.byStop[s]||(D.byStop[s]=new Set())).add(i))});
+  const nv=Object.values(LINES).reduce((a,Ln)=>a+Object.keys(Ln.vars).length,0);
+  $('#stats').innerHTML=`<span><b>${Object.keys(LINES).length}</b>linhas</span><span><b>${nv}</b>trajetos</span><span><b>${Object.keys(D.byStop).length}</b>pontos</span>`;
 }
 
-/* ---------- lista ---------- */
-function lineBtn(Ln,stop){const n=Object.keys(Ln.vars).length;
-  return `<button class="ln" data-line="${esc(Ln.num)}"${stop?` data-stop="${esc(stop)}"`:''}><span class="badge">${esc(Ln.num)}</span><span><b>${esc(Ln.name)}</b><small>${n} ${n>1?'trajetos':'trajeto'}</small></span></button>`}
+/* lista */
+function lineBtn(Ln,stop,i=0){const n=Object.keys(Ln.vars).length;
+  return `<button class="ln" style="animation-delay:${Math.min(i,12)*35}ms" data-line="${esc(Ln.num)}"${stop?` data-stop="${esc(stop)}"`:''}><span class="num">${esc(Ln.num)}</span><span><b>${esc(Ln.name)}</b><small>${n} ${n>1?'trajetos':'trajeto'}</small></span><span class="go">›</span></button>`}
 function renderList(){
   const q=norm($('#q').value.trim()),Ls=Object.values(LINES).sort((a,b)=>a.num.localeCompare(b.num));
-  if(!q){$('#list').innerHTML=`<div class="lines">${Ls.map(Ln=>lineBtn(Ln)).join('')}</div>`;return}
+  if(!q){$('#list').innerHTML=`<div class="lines">${Ls.map((Ln,i)=>lineBtn(Ln,null,i)).join('')}</div>`;return}
   const lm=Ls.filter(Ln=>Ln.num.includes(q)||norm(Ln.name).includes(q)||Object.values(Ln.vars).some(v=>norm(v.label).includes(q)));
   const sm=Object.entries(D.S).filter(([id,s])=>norm(s[0]).includes(q)&&D.byStop[id]).slice(0,25);
   let h='';
-  if(lm.length)h+=`<div class="sec">Linhas</div><div class="lines" style="margin-top:6px">${lm.map(Ln=>lineBtn(Ln)).join('')}</div>`;
+  if(lm.length)h+=`<div class="sec">Linhas</div><div class="lines">${lm.map(Ln=>lineBtn(Ln)).join('')}</div>`;
   for(const [id,s] of sm){const nums=[...new Set(D.T.filter(t=>D.byStop[id].has(t.p)).map(t=>D.R[t.r][0]))].sort();
-    h+=`<div class="sec">Ponto: ${esc(s[0])}</div><div class="lines" style="margin-top:6px">${nums.map(n=>lineBtn(LINES[n],id)).join('')}</div>`}
+    h+=`<div class="sec">Ponto: ${esc(s[0])}</div><div class="lines">${nums.map(n=>lineBtn(LINES[n],id)).join('')}</div>`}
   $('#list').innerHTML=h||'<p class="empty">Nada encontrado. Tente o número da linha ou parte do nome do ponto.</p>';
 }
 
-/* ---------- tela da linha ---------- */
+/* tela da linha */
 function openLine(num,stop){
   const Ln=LINES[num];if(!Ln)return;S.line=num;S.stop=stop||null;view=null;
   let v=null;
@@ -271,30 +339,32 @@ function openLine(num,stop){
 }
 function show(w){
   $('#home').classList.toggle('hidden',w!=='home');$('#linev').classList.toggle('hidden',w!=='line');$('#back').classList.toggle('hidden',w==='home');
-  $('#ttl').innerHTML=w==='home'?'Guia de itinerários<small>Viva Pinda · linhas urbanas</small>':`Linha ${esc(S.line)}<small>${esc(LINES[S.line].name)}</small>`;
+  $('#ttl').innerHTML=w==='home'?'Guia de <b>Linhas Pinda</b>':`Linha <b>${esc(S.line)}</b><small>${esc(LINES[S.line].name)}</small>`;
 }
 const varBtn=v=>`<button class="var" data-vk="${esc(v.k)}" aria-pressed="${v.k===S.vk}"><span class="dot"></span><span><b>${esc(v.label)}${v.main?'<span class="tag">Principal</span>':''}</b><small>${esc(v.from)} → ${esc(v.to)}</small></span></button>`;
+const ICO={nav:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',dl:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',map:'<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'};
 function renderLine(){
   const Ln=LINES[S.line],V=Ln.vars[S.vk],P=D.P[V.p],g=geo(V.p);
   const has=d=>Object.values(Ln.vars).some(v=>v.d===d);
   const vs=Object.values(Ln.vars).filter(v=>v.d===S.dir).sort((a,b)=>(b.main?1:0)-(a.main?1:0)||b.trips.length-a.trips.length);
   const ref=V.ref,off=i=>ref.tm[i]-ref.tm[0],dur=off(P.st.length-1),tr=trechos(V.p);
-  $('#lvL').innerHTML=`
-    <div class="hd"><span class="badge">${esc(Ln.num)}</span><div><h2>${esc(Ln.name)}</h2></div></div>
+  $('#lvL').innerHTML=`<div class="card">
+    <div class="hd"><span class="num">${esc(Ln.num)}</span><div><h2>${esc(Ln.name)}</h2><p>${Object.keys(Ln.vars).length} trajetos · ${Ln.trips.length} viagens por semana</p></div></div>
     <div class="seg" role="group" aria-label="Sentido"><button data-dir="0" aria-pressed="${S.dir===0}" ${has(0)?'':'disabled'}>Ida</button><button data-dir="1" aria-pressed="${S.dir===1}" ${has(1)?'':'disabled'}>Volta</button></div>
-    <div class="vars">${varBtn(V)}${vs.length>1?`<details class="more" ${S.moreOpen?'open':''}><summary>${vs.length-1} ${vs.length>2?'outros trajetos':'outro trajeto'} neste sentido</summary><div class="vars">${vs.filter(v=>v!==V).map(varBtn).join('')}</div></details>`:''}</div>
+    <div class="vars">${varBtn(V)}${vs.length>1?`<details class="more" ${S.moreOpen?'open':''}><summary>${vs.length-1} ${vs.length>2?'outros trajetos':'outro trajeto'} neste sentido</summary><div class="vars">${vs.filter(v=>v!==V).map(varBtn).join('')}</div></details>`:''}</div></div>
     <div class="fig" id="figL"><div class="zm"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="zr" aria-label="Ajustar ao trajeto">⤢</button></div></div>
-    <div class="acts"><button class="btn pri" id="follow">Seguir itinerário</button>${STREETS?'<button class="btn" id="kml">Baixar KML (My Maps)</button>':''}</div>
-    <details class="gm" ${S.gmOpen?'open':''}><summary>Abrir no Google Maps · ${tr.length} ${tr.length>1?'trechos':'trecho'}</summary>
-      <p>O Google Maps aceita poucos pontos por rota, então o itinerário (${km(g.len)}) vai em trechos que seguem o traçado da linha. Abra um de cada vez, na ordem.</p>
+    <div class="acts"><button class="btn pri" id="follow">${ICO.nav}Seguir itinerário</button>
+      <a class="btn" href="${tr[0].url}" target="_blank" rel="noopener">${ICO.map}Google Maps</a>${STREETS?`<button class="btn" id="kml">${ICO.dl}Baixar KML</button>`:''}</div>
+    <details class="gm" ${S.gmOpen?'open':''}><summary>Google Maps por trechos · ${tr.length} ${tr.length>1?'trechos':'trecho'}</summary>
+      <p>O Google Maps aceita poucos pontos por rota, então o itinerário (${km(g.len)}) vai em trechos que seguem o traçado da linha. Abra um de cada vez, na ordem. No "Seguir itinerário", o botão do Google Maps já abre o trecho a partir de onde você está.</p>
       <ol>${tr.map(t=>`<li><a href="${t.url}" target="_blank" rel="noopener"><b>Trecho ${t.k+1}</b><span>pontos ${t.a+1} a ${t.b+1}</span></a></li>`).join('')}</ol></details>`;
   const dayTrips=d=>V.trips.filter(t=>t.day===d).sort((a,b)=>a.tm[0]-b.tm[0]);
   if(!dayTrips(S.day).length){const f=DAYS.find(([d])=>dayTrips(d).length);if(f)S.day=f[0]}
-  $('#lvR').innerHTML=`
+  $('#lvR').innerHTML=`<div class="card">
     <div class="it-h"><h3>Itinerário · ${P.st.length} pontos</h3><span>${km(g.len)} · cerca de ${dur} min</span></div>
     <ol class="it">${P.st.map((id,i)=>{const nm=D.S[id][0],end=i===0||i===P.st.length-1;return `<li class="${end?'end':''} ${id===S.stop?'sel':''}" data-i="${i}"><span class="n">${i+1}</span><span class="nm">${esc(nm)}${isTerm(nm)?'<span class="term">Terminal</span>':''}${i===0?'<small>Início do trajeto</small>':i===P.st.length-1?'<small>Fim do trajeto</small>':''}</span><span class="t">${i?'+'+off(i)+' min':'saída'}</span></li>`}).join('')}</ol>
-    <p class="note">Tempos aproximados a partir da saída, pela programação. Toque num ponto para ver no mapa.</p>
-    <details class="hr" ${store.get('hrOpen')==='1'?'open':''}><summary>Horários de saída deste trajeto</summary>
+    <p class="note">Tempos aproximados a partir da saída, pela programação. Toque num ponto para ver no mapa.</p></div>
+    <details class="hr card" style="margin-top:14px" ${store.get('hrOpen')==='1'?'open':''}><summary>Horários de saída</summary>
       <div class="days">${DAYS.map(([d,n])=>`<button data-day="${d}" aria-pressed="${S.day===d}" ${dayTrips(d).length?'':'disabled style="opacity:.35"'}>${n}</button>`).join('')}</div>
       <div class="times">${dayTrips(S.day).map(t=>{const sd=subDay(t.s);return `<span>${hm(t.tm[0])}${sd?`<small>${sd}</small>`:''}</span>`}).join('')||'<p class="note">Sem saídas neste dia.</p>'}</div>
       <p class="note">Saídas do primeiro ponto (${esc(V.from)}).</p></details>`;
@@ -304,17 +374,18 @@ function renderLine(){
   lineMap();
 }
 
-/* ---------- mapas ---------- */
+/* mapas */
+const C1='#e8501f';
 function leafRoute(box,P,opt={}){
   const el=document.createElement('div');el.className='lm';box.prepend(el);
   const m=L.map(el,{zoomControl:false,attributionControl:true,preferCanvas:true});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap'}).addTo(m);
-  const line=L.polyline(P.c,{color:'#ffffff',weight:9,opacity:.9}).addTo(m);L.polyline(P.c,{color:'#0a56c2',weight:5}).addTo(m);
+  const line=L.polyline(P.c,{color:'#ffffff',weight:10,opacity:.95}).addTo(m);L.polyline(P.c,{color:C1,weight:6}).addTo(m);
   const mk=P.st.map((id,i)=>{const [nm,la,lo]=D.S[id],end=i===0||i===P.st.length-1;
-    const c=L.circleMarker([la,lo],{radius:end?8:5,color:'#0a56c2',weight:2,fillColor:end?'#0a56c2':'#fff',fillOpacity:1}).addTo(m);
+    const c=L.circleMarker([la,lo],{radius:end?8:5,color:C1,weight:2.5,fillColor:end?C1:'#fff',fillOpacity:1}).addTo(m);
     c.bindTooltip(`${i+1}. ${esc(nm)}`,{direction:'top'});if(opt.onStop)c.on('click',()=>opt.onStop(i));return c});
   m.fitBounds(line.getBounds(),{padding:[28,28]});
-  return {m,mk,line,sel(i){mk.forEach((c,k)=>{const end=k===0||k===P.st.length-1;c.setStyle(k===i?{radius:10,fillColor:'#ffcc00',color:'#111'}:{radius:end?8:5,fillColor:end?'#0a56c2':'#fff',color:'#0a56c2'});if(k===i)c.bringToFront()})}};
+  return {m,mk,line,sel(i){mk.forEach((c,k)=>{const end=k===0||k===P.st.length-1;c.setStyle(k===i?{radius:11,fillColor:'#ffd27a',color:'#1d2330'}:{radius:end?8:5,fillColor:end?C1:'#fff',color:C1});if(k===i)c.bringToFront()})}};
 }
 function lineMap(){
   if(lmap){lmap.m.remove();lmap=null}
@@ -330,13 +401,13 @@ function svgDraw(s,P,o){
   const pad=30,sc=Math.min((W-2*pad-50)/(((b[3]-b[2])*k)||1e-3),(H-2*pad)/((b[1]-b[0])||1e-3)),cx=(b[2]+b[3])/2,cy=(b[0]+b[1])/2;
   const X=lo=>W/2+(lo-cx)*k*sc,Y=la=>H/2-(la-cy)*sc,pth=cs=>'M'+cs.map(([la,lo])=>X(lo).toFixed(1)+' '+Y(la).toFixed(1)).join('L');
   let g='';for(const Q of D.P)if(Q!==P)g+=`<path d="${pth(Q.c)}" fill="none" stroke="var(--net)" stroke-width="2"/>`;
-  g+=`<path d="${pth(P.c)}" fill="none" stroke="var(--bg)" stroke-width="9" stroke-linejoin="round"/><path d="${pth(P.c)}" fill="none" stroke="var(--blue)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=`<path d="${pth(P.c)}" fill="none" stroke="var(--panel)" stroke-width="9" stroke-linejoin="round"/><path d="${pth(P.c)}" fill="none" stroke="${C1}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
   const big=sc>4500;
   P.st.forEach((id,i)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),end=i===0||i===P.st.length-1,sel=id===o.sel,r=sel?12:end?10:big?9:4.5;
-    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${sel?'var(--yel)':end?'var(--blue)':'var(--bg)'}" stroke="${sel?'#111':'var(--blue)'}" stroke-width="2" data-i="${i}"/>`;
-    if(end||sel||big)g+=`<text x="${x.toFixed(1)}" y="${(y+3.8).toFixed(1)}" text-anchor="middle" font-size="${r>8?10.5:8}" font-weight="700" fill="${sel?'#111':end?'#fff':'var(--blue)'}" pointer-events="none">${i+1}</text>`});
-  if(o.me){const x=X(o.me[1]),y=Y(o.me[0]);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#1a73e8" stroke="#fff" stroke-width="3"/>`}
-  if(!o.noLabels){const lab=(id,t)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),r=x<W*.55;return `<text x="${(x+(r?15:-15)).toFixed(1)}" y="${(y-12).toFixed(1)}" text-anchor="${r?'start':'end'}" font-size="12.5" font-weight="600" fill="var(--ink)" stroke="var(--soft)" stroke-width="4" paint-order="stroke" pointer-events="none">${t}${esc(nm.length>26?nm.slice(0,25)+'…':nm)}</text>`};
+    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${sel?'#ffd27a':end?C1:'var(--panel)'}" stroke="${sel?'#1d2330':C1}" stroke-width="2" data-i="${i}"/>`;
+    if(end||sel||big)g+=`<text x="${x.toFixed(1)}" y="${(y+3.8).toFixed(1)}" text-anchor="middle" font-size="${r>8?10.5:8}" font-weight="800" fill="${sel?'#1d2330':end?'#fff':C1}" pointer-events="none">${i+1}</text>`});
+  if(o.me){const x=X(o.me[1]),y=Y(o.me[0]);g+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(o.hd||0).toFixed(0)})"><circle r="13" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M0 -7 L5.5 5 L0 2 L-5.5 5Z" fill="#fff"/></g>`}
+  if(!o.noLabels){const lab=(id,t)=>{const [nm,la,lo]=D.S[id],x=X(lo),y=Y(la),r=x<W*.55;return `<text x="${(x+(r?15:-15)).toFixed(1)}" y="${(y-12).toFixed(1)}" text-anchor="${r?'start':'end'}" font-size="12.5" font-weight="700" fill="var(--ink)" stroke="var(--sea)" stroke-width="4" paint-order="stroke" pointer-events="none">${t}${esc(nm.length>26?nm.slice(0,25)+'…':nm)}</text>`};
     g+=lab(P.st[0],'Início · ')+lab(P.st.at(-1),'Fim · ');if(o.sel&&o.sel!==P.st[0]&&o.sel!==P.st.at(-1))g+=lab(o.sel,'')}
   s.innerHTML=g;s._v={W,H,k,sc,cx,cy};
 }
@@ -357,45 +428,59 @@ function pickStop(i,scrollList){
   if(scrollList){const li=document.querySelector(`ol.it li[data-i="${i}"]`);li&&li.scrollIntoView({block:'center',behavior:'smooth'})}
 }
 
-/* ---------- seguir itinerário ---------- */
-const F={on:false,cur:1,s:0,me:null,seg:0,gps:null,watch:null,lock:null,auto:true,map:null,meMk:null,acc:null};
+/* voz */
+let voz=store.get('voz')!=='0';
+const vozBtn=()=>{$('#dvVoz').textContent=voz?'🔊 Voz':'🔇 Sem voz'};vozBtn();
+function say(t){if(!voz)return;try{if(APP&&APP.speak){APP.speak(t);return}}catch(e){}
+  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}}catch(e){}}
+$('#dvVoz').onclick=()=>{voz=!voz;store.set('voz',voz?'1':'0');vozBtn();if(voz)say('Voz ligada')};
+
+/* seguir itinerário */
+const F={on:false,cur:1,s:0,me:null,seg:0,gps:null,watch:null,lock:null,auto:true,map:null,meMk:null,acc:null,hd:0,said:{},pushed:false};
 const fP=()=>D.P[LINES[S.line].vars[S.vk].p];
 function openDrive(){
-  const P=fP(),g=geo(P.i);F.on=true;F.gps=null;F.me=null;F.auto=true;
+  const P=fP();geo(P.i);F.on=true;F.gps=null;F.me=null;F.auto=true;F.said={};F.meMk=null;F.acc=null;
   const i0=Math.max(0,P.st.indexOf(S.stop));F.cur=Math.max(1,i0);F.seg=0;
   $('#drive').classList.remove('hidden');document.body.style.overflow='hidden';
   const box=$('#dvMapBox');box.querySelectorAll('.lm,svg').forEach(e=>e.remove());
-  if(useLeaf()){F.map=leafRoute(box,P);F.meMk=null;F.map.m.on('dragstart',()=>F.auto=false)}
+  if(useLeaf()){F.map=leafRoute(box,P);F.map.m.on('dragstart',()=>F.auto=false)}
   else{F.map=null;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='dvsvg';box.prepend(s)}
   keepAwake();renderDrive();history.pushState({drive:1},'',location.hash);F.pushed=true;
   if(store.get('gps')==='1')startGps();
 }
 function closeDrive(){F.on=false;F.pushed=false;if(APP)try{APP.keepScreenOn(false)}catch(e){}stopGps();if(F.map){F.map.m.remove();F.map=null}$('#drive').classList.add('hidden');document.body.style.overflow='';try{F.lock&&F.lock.release()}catch(e){}F.lock=null}
+const userClose=()=>{if(F.pushed)history.back();else closeDrive()};
 async function keepAwake(){if(APP){try{APP.keepScreenOn(true)}catch(e){}return}try{if('wakeLock' in navigator)F.lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(F.on&&document.visibilityState==='visible')keepAwake()});
 
 function startGps(){
   if(!('geolocation' in navigator)){gpsState('bad','GPS indisponível');return}
-  gpsState('','Procurando GPS…');store.set('gps','1');$('#dvGpsBtn').textContent='Desligar GPS';
-  try{F.watch=navigator.geolocation.watchPosition(onPos,err=>{gpsState('bad',err.code===1?'GPS sem permissão':'Sem sinal de GPS');if(err.code===1){stopGps(true);store.set('gps','0')}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+  gpsState('','Procurando GPS…');store.set('gps','1');const b=$('#dvGpsBtn');b.textContent='📍 GPS ligado';b.classList.add('gps-on');
+  try{F.watch=navigator.geolocation.watchPosition(onPos,err=>{gpsState('bad',err.code===1?'GPS sem permissão':'Sem sinal de GPS');if(err.code===1){stopGps(true);store.set('gps','0')}},{enableHighAccuracy:true,maximumAge:1500,timeout:20000})}
   catch(e){gpsState('bad','GPS indisponível')}
 }
-function stopGps(keepMsg){if(F.watch!=null)try{navigator.geolocation.clearWatch(F.watch)}catch(e){}F.watch=null;F.gps=null;F.me=null;if(!keepMsg)gpsState('','GPS desligado');$('#dvGpsBtn').textContent='Ligar GPS'}
+function stopGps(keepMsg){if(F.watch!=null)try{navigator.geolocation.clearWatch(F.watch)}catch(e){}F.watch=null;F.gps=null;F.me=null;if(!keepMsg)gpsState('','GPS desligado');const b=$('#dvGpsBtn');b.textContent='📍 Ligar GPS';b.classList.remove('gps-on')}
 function gpsState(c,t){const e=$('#dvGps');e.className='gps '+c;e.lastElementChild.textContent=t}
 function onPos(pos){
   if(!F.on)return;
-  const P=fP(),g=geo(P.i),{latitude:la,longitude:lo,accuracy}=pos.coords,q=xy(la,lo);
-  F.me=[la,lo];
+  const P=fP(),g=geo(P.i),{latitude:la,longitude:lo,accuracy,heading,speed}=pos.coords,q=xy(la,lo);
+  const first=!F.gps;F.me=[la,lo];
   let r=F.gps?g.proj(q,F.seg-5,F.seg+120):null;
   if(!r||r.d>70){const all=g.proj(q);if(!r||all.d<r.d)r=all}
+  const was=F.gps&&F.gps.d>70;
   F.seg=r.i;F.gps={d:r.d,acc:accuracy};F.s=r.s;
-  const nx=g.stopS.findIndex((s,i)=>i>0&&s>F.s+12);F.cur=nx<0?P.st.length-1:nx;
+  F.hd=(heading!=null&&!isNaN(heading)&&speed>1)?heading:g.dir(F.s);
+  const nx=g.stopS.findIndex((s,i)=>i>0&&s>F.s+12),prev=F.cur;F.cur=nx<0?P.st.length-1:nx;
   gpsState(r.d>70?'bad':'on',r.d>70?'Fora do itinerário':'GPS ativo · ±'+Math.round(accuracy)+' m');
+  if(first&&r.d<=70)say('Seguindo o itinerário. Próximo ponto: '+D.S[P.st[F.cur]][0]);
+  else if(F.cur!==prev&&r.d<=70)say('Próximo ponto: '+D.S[P.st[F.cur]][0]);
+  if(r.d>70&&!was)say('Atenção. Você saiu do itinerário.');
+  if(was&&r.d<=70)say('De volta ao itinerário.');
   renderDrive();
 }
 function renderDrive(){
   const Ln=LINES[S.line],V=Ln.vars[S.vk],P=D.P[V.p],g=geo(V.p),n=P.st.length,i=F.cur;
-  if(!F.gps)F.s=g.stopS[i-1];
+  if(!F.gps){F.s=g.stopS[i-1];F.hd=g.dir(F.s)}
   const nm=k=>D.S[P.st[k]][0],dist=Math.max(0,g.stopS[i]-F.s);
   $('#dvLine').textContent=`${Ln.num} · ${V.d?'Volta':'Ida'} · ${V.label}`;
   $('#dvStep').textContent=`Próximo ponto · ${i+1} de ${n}`;
@@ -404,20 +489,22 @@ function renderDrive(){
   $('#dvBar').style.width=(100*F.s/g.len)+'%';
   $('#dvPrev').disabled=i<=1;$('#dvGo').textContent=i<n-1?'Próximo ponto ›':'Concluir';
   const tb=$('#dvTurn');
-  if(F.gps&&F.gps.d>70){tb.className='dv-turn off';$('#dvAr').textContent='⚠';$('#dvTurnT').textContent='Fora do itinerário';$('#dvTurnD').textContent=`a ${km(F.gps.d)} da rota — volte para o trajeto azul`}
+  if(F.gps&&F.gps.d>70){tb.className='dv-turn off';$('#dvAr').textContent='⚠';$('#dvTurnT').textContent='Fora do itinerário';$('#dvTurnD').textContent=`a ${km(F.gps.d)} da rota — volte para o trajeto laranja`}
   else{const t=g.turns.find(t=>t.s>F.s+8);tb.className='dv-turn';
-    if(t&&t.s-F.s<1500){const [a,txt]=turnTxt(t.d);$('#dvAr').textContent=a;$('#dvTurnT').textContent=txt;$('#dvTurnD').textContent='em '+km(t.s-F.s)}
+    if(t&&t.s-F.s<1500){const [a,txt]=turnTxt(t.d),dd=t.s-F.s;$('#dvAr').textContent=a;$('#dvTurnT').textContent=txt;$('#dvTurnD').textContent='em '+km(dd);
+      if(F.gps){const key=Math.round(t.s);if(dd<=200&&dd>60&&!F.said[key+'a']){F.said[key+'a']=1;say(`Em ${fala(dd)}, ${txt.toLowerCase()}`)}else if(dd<=60&&!F.said[key+'b']){F.said[key+'b']=F.said[key+'a']=1;say(txt)}}}
     else{$('#dvAr').textContent='↑';$('#dvTurnT').textContent='Siga em frente';$('#dvTurnD').textContent=t?'por '+km(t.s-F.s):'até o fim do trajeto'}}
+  if(F.gps&&i===n-1&&dist<40&&!F.said.fim){F.said.fim=1;say('Fim do trajeto.')}
   $('#dvMaps').href=gmUrl(g,F.s,Math.min(g.len,F.s+1500),!!F.gps);
   const [,sla,slo]=D.S[P.st[i]],c=F.me||ll(g.at(F.s));
   if(F.map){F.map.sel(i);const m=F.map.m;
-    if(F.me){if(!F.meMk){F.acc=L.circle(F.me,{radius:F.gps.acc,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(m);F.meMk=L.circleMarker(F.me,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(m)}else{F.meMk.setLatLng(F.me);F.acc.setLatLng(F.me).setRadius(F.gps.acc)}F.meMk.bringToFront()}
-    else if(F.meMk){F.meMk.remove();F.acc.remove();F.meMk=null}
-    if(F.auto)m.fitBounds(L.latLngBounds([c,[sla,slo]]),{paddingTopLeft:[40,130],paddingBottomRight:[70,40],maxZoom:17,animate:true})}
+    const ic=L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:`<svg class="me-ar" viewBox="0 0 34 34" style="transform:rotate(${F.hd.toFixed(0)}deg)"><circle cx="17" cy="17" r="15" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M17 8 L23.5 23 L17 19.5 L10.5 23Z" fill="#fff"/></svg>`});
+    if(!F.meMk){F.meMk=L.marker(c,{icon:ic,interactive:false,zIndexOffset:1000}).addTo(m)}else{F.meMk.setLatLng(c);F.meMk.setIcon(ic)}
+    if(F.gps){if(!F.acc)F.acc=L.circle(c,{radius:F.gps.acc,color:'#1a73e8',weight:1,fillOpacity:.1,interactive:false}).addTo(m);else F.acc.setLatLng(c).setRadius(F.gps.acc)}else if(F.acc){F.acc.remove();F.acc=null}
+    if(F.auto){if(F.gps&&dist>250)m.setView(c,17,{animate:true});else m.fitBounds(L.latLngBounds([c,[sla,slo]]),{paddingTopLeft:[40,130],paddingBottomRight:[70,40],maxZoom:17,animate:true})}}
   else{const s=$('#dvsvg');if(s){const mla=(c[0]+sla)/2,mlo=(c[1]+slo)/2,h=Math.max(.0035,Math.abs(c[0]-sla)*.8,Math.abs(c[1]-slo)*.8);
-    svgDraw(s,P,{sel:P.st[i],me:c,view:[mla-h,mla+h,mlo-h,mlo+h],noLabels:true})}}
+    svgDraw(s,P,{sel:P.st[i],me:c,hd:F.hd,view:[mla-h,mla+h,mlo-h,mlo+h],noLabels:true})}}
 }
-const userClose=()=>{if(F.pushed)history.back();else closeDrive()};
 $('#dvX').onclick=userClose;
 $('#dvPrev').onclick=()=>{if(F.cur>1){if(F.gps)stopGps();F.cur--;F.auto=true;renderDrive()}};
 $('#dvGo').onclick=()=>{const n=fP().st.length;if(F.cur<n-1){if(F.gps)stopGps();F.cur++;F.auto=true;renderDrive()}else userClose()};
@@ -426,7 +513,7 @@ $('#dvCenter').onclick=()=>{F.auto=true;renderDrive()};
 addEventListener('keydown',e=>{if(!F.on)return;if(e.key==='ArrowRight')$('#dvGo').click();if(e.key==='ArrowLeft')$('#dvPrev').click();if(e.key==='Escape')userClose()});
 addEventListener('resize',()=>{if(F.on&&!F.map)renderDrive()});
 
-/* ---------- eventos ---------- */
+/* eventos */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-line],[data-dir],[data-vk],[data-day],[data-i],#follow,#kml');if(!b)return;
   if(b.dataset.line){openLine(b.dataset.line,b.dataset.stop);return}
@@ -442,12 +529,13 @@ document.addEventListener('click',e=>{
 });
 $('#q').oninput=renderList;
 $('#back').onclick=()=>{if(location.hash)history.back();else show('home')};
+$('#home-b').onclick=()=>{if(location.hash)history.pushState(null,'',location.pathname);show('home');renderList();scrollTo(0,0)};
 addEventListener('popstate',route);
 function route(){if(F.on)closeDrive();const m=location.hash.match(/^#linha-(\d{3})$/);if(m&&LINES[m[1]]){if(S.line!==m[1]||$('#linev').classList.contains('hidden'))openLine(m[1])}else{show('home');renderList()}}
 
-if(STREETS&&!APP)$('#appdl').style.display='';
-const go=()=>fetch('data.json').then(r=>r.json()).then(j=>{D=j;build();renderList();route()})
-.catch(()=>{$('#list').innerHTML='<p class="empty">Não foi possível carregar as linhas. Recarregue a página.</p>'});
+if(STREETS&&!APP)$('#appdl').classList.remove('hidden');
+const go=()=>fetch('data.json').then(r=>r.json()).then(j=>{D=j;build();renderList();route();ready=true;setTimeout(hideSplash,Math.max(0,4000-(Date.now()-t0)))})
+.catch(()=>{ready=true;hideSplash();$('#list').innerHTML='<p class="empty">Não foi possível carregar as linhas. Recarregue a página.</p>'});
 if(STREETS&&!window.L)addEventListener('load',go,{once:true});else go();
 }
 </script>
