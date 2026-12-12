@@ -59,6 +59,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 <main class="wrap" id="home">
   <input class="search" id="q" type="search" placeholder="Buscar linha ou ponto (ex.: 005, Rodoviária, Shopping)" autocomplete="off" aria-label="Buscar linha ou ponto">
   <div id="list"><p class="empty">Carregando linhas…</p></div>
+  <p class="foot" id="appdl" style="display:none"><a class="btn" href="Guia%20de%20Itinerarios.apk">Baixar o app para Android</a></p>
   <p class="foot">Itinerários e horários tirados do GTFS da operação. Criado por Jota.</p>
 </main>
 
@@ -181,6 +182,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const DAYS=[['util','Dias úteis'],['sab','Sábado'],['dom','Domingo']];
 const STREETS=/github\.io$|^localhost$|^127\./.test(location.hostname);
 const useLeaf=()=>STREETS&&window.L;
+const APP=window.JotaApp||null;
 let D,LINES={},S={line:null,dir:0,vk:null,stop:null,day:null},view=null,lmap=null;
 
 const isTerm=nm=>/RODOVI|BAR[AÃ]O HOMEM/i.test(nm);
@@ -365,11 +367,11 @@ function openDrive(){
   const box=$('#dvMapBox');box.querySelectorAll('.lm,svg').forEach(e=>e.remove());
   if(useLeaf()){F.map=leafRoute(box,P);F.meMk=null;F.map.m.on('dragstart',()=>F.auto=false)}
   else{F.map=null;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='dvsvg';box.prepend(s)}
-  keepAwake();renderDrive();
+  keepAwake();renderDrive();history.pushState({drive:1},'',location.hash);F.pushed=true;
   if(store.get('gps')==='1')startGps();
 }
-function closeDrive(){F.on=false;stopGps();if(F.map){F.map.m.remove();F.map=null}$('#drive').classList.add('hidden');document.body.style.overflow='';try{F.lock&&F.lock.release()}catch(e){}F.lock=null}
-async function keepAwake(){try{if('wakeLock' in navigator)F.lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function closeDrive(){F.on=false;F.pushed=false;if(APP)try{APP.keepScreenOn(false)}catch(e){}stopGps();if(F.map){F.map.m.remove();F.map=null}$('#drive').classList.add('hidden');document.body.style.overflow='';try{F.lock&&F.lock.release()}catch(e){}F.lock=null}
+async function keepAwake(){if(APP){try{APP.keepScreenOn(true)}catch(e){}return}try{if('wakeLock' in navigator)F.lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(F.on&&document.visibilityState==='visible')keepAwake()});
 
 function startGps(){
@@ -415,12 +417,13 @@ function renderDrive(){
   else{const s=$('#dvsvg');if(s){const mla=(c[0]+sla)/2,mlo=(c[1]+slo)/2,h=Math.max(.0035,Math.abs(c[0]-sla)*.8,Math.abs(c[1]-slo)*.8);
     svgDraw(s,P,{sel:P.st[i],me:c,view:[mla-h,mla+h,mlo-h,mlo+h],noLabels:true})}}
 }
-$('#dvX').onclick=closeDrive;
+const userClose=()=>{if(F.pushed)history.back();else closeDrive()};
+$('#dvX').onclick=userClose;
 $('#dvPrev').onclick=()=>{if(F.cur>1){if(F.gps)stopGps();F.cur--;F.auto=true;renderDrive()}};
-$('#dvGo').onclick=()=>{const n=fP().st.length;if(F.cur<n-1){if(F.gps)stopGps();F.cur++;F.auto=true;renderDrive()}else closeDrive()};
+$('#dvGo').onclick=()=>{const n=fP().st.length;if(F.cur<n-1){if(F.gps)stopGps();F.cur++;F.auto=true;renderDrive()}else userClose()};
 $('#dvGpsBtn').onclick=()=>{if(F.watch!=null){stopGps();store.set('gps','0');renderDrive()}else{F.auto=true;startGps()}};
 $('#dvCenter').onclick=()=>{F.auto=true;renderDrive()};
-addEventListener('keydown',e=>{if(!F.on)return;if(e.key==='ArrowRight')$('#dvGo').click();if(e.key==='ArrowLeft')$('#dvPrev').click();if(e.key==='Escape')closeDrive()});
+addEventListener('keydown',e=>{if(!F.on)return;if(e.key==='ArrowRight')$('#dvGo').click();if(e.key==='ArrowLeft')$('#dvPrev').click();if(e.key==='Escape')userClose()});
 addEventListener('resize',()=>{if(F.on&&!F.map)renderDrive()});
 
 /* ---------- eventos ---------- */
@@ -431,8 +434,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.vk){S.moreOpen=false;S.vk=b.dataset.vk;S.stop=null;view=null;store.set('vk-'+S.line,S.vk);renderLine();return}
   if(b.dataset.day){S.day=b.dataset.day;renderLine();return}
   if(b.id==='follow'){openDrive();return}
-  if(b.id==='kml'){const V=LINES[S.line].vars[S.vk],blob=new Blob([kml(V)],{type:'application/vnd.google-earth.kml+xml'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download=`Linha ${S.line} ${V.d?'Volta':'Ida'} - ${V.label.replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()}.kml`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
+  if(b.id==='kml'){const V=LINES[S.line].vars[S.vk],fname=`Linha ${S.line} ${V.d?'Volta':'Ida'} - ${V.label.replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()}.kml`;
+    if(APP){APP.saveFile(fname,'application/vnd.google-earth.kml+xml',kml(V));return}
+    const blob=new Blob([kml(V)],{type:'application/vnd.google-earth.kml+xml'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
   if(b.dataset.i!==undefined&&!b.closest('#drive'))pickStop(+b.dataset.i,b.tagName==='circle');
 });
 $('#q').oninput=renderList;
@@ -440,6 +445,7 @@ $('#back').onclick=()=>{if(location.hash)history.back();else show('home')};
 addEventListener('popstate',route);
 function route(){if(F.on)closeDrive();const m=location.hash.match(/^#linha-(\d{3})$/);if(m&&LINES[m[1]]){if(S.line!==m[1]||$('#linev').classList.contains('hidden'))openLine(m[1])}else{show('home');renderList()}}
 
+if(STREETS&&!APP)$('#appdl').style.display='';
 const go=()=>fetch('data.json').then(r=>r.json()).then(j=>{D=j;build();renderList();route()})
 .catch(()=>{$('#list').innerHTML='<p class="empty">Não foi possível carregar as linhas. Recarregue a página.</p>'});
 if(STREETS&&!window.L)addEventListener('load',go,{once:true});else go();
