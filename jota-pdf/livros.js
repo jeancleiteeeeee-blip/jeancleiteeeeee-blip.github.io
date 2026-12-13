@@ -62,7 +62,7 @@
       const pg = await d.getPage(1), v1 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 300 / v1.width});
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      await pg.render({canvasContext: x, viewport: vp}).promise;
+      await pg.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
       return {titulo, autor, capa: miniatura(c, c.width, c.height), paginas: d.numPages};
     } finally { d.destroy() }
   }
@@ -381,7 +381,7 @@
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       c.style.width = Math.round(vp.width / dpr) + 'px'; c.style.height = Math.round(vp.height / dpr) + 'px';
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      await pg.render({canvasContext: x, viewport: vp}).promise;
+      await pg.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
       return c;
     })();
     LV.cache.set(chave, prom);

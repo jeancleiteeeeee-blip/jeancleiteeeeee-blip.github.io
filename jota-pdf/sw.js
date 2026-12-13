@@ -1,7 +1,7 @@
 // Jota PDF: guarda o app no aparelho (funciona sem internet) e recebe arquivos compartilhados.
-const CACHE = 'jota-pdf-1226-06';
+const CACHE = 'jota-pdf-1226-07';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './apple-touch-icon.png', './logo-96.png', './palavra.png', './palavra-escura.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js', './lib/jszip.min.js', './lib/epub.min.js', './livros.js',
+  './apple-touch-icon.png', './logo-96.png', './palavra.png', './palavra-escura.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js', './lib/jszip.min.js', './lib/epub.min.js', './livros.js', './ferramentas.js',
   './fonts/barlow-400.woff2', './fonts/barlow-500.woff2', './fonts/barlow-600.woff2', './fonts/barlow-700.woff2',
   './fonts/barlow-condensed-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP))); self.skipWaiting() });
@@ -25,6 +25,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (/\.apk$/.test(u.pathname)) return;  // download do app Android: direto da internet, sem guardar
   // bibliotecas e fontes: do aparelho primeiro; a tela do app: da internet primeiro (pega atualizações)
   const fixo = /\/(lib|fonts)\//.test(u.pathname) || /\.png$/.test(u.pathname);
   if (fixo) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(x => { const c = x.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return x })));

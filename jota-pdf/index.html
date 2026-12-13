@@ -298,6 +298,27 @@ body.lendo main{height:100dvh}
 .lv-lista{max-height:56dvh;overflow:auto}
 .lv-lista>button,.lv-mk>button:first-child{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-weight:500}
 .lv-mk{display:flex;align-items:center}.lv-mk>button:first-child{flex:1}.lv-mk small{display:block;color:var(--soft);font-weight:400;font-size:12px}
+/* menu em grupos, rodapé, ferramentas */
+.menu-sec{font:600 11.5px var(--fonte);letter-spacing:.07em;text-transform:uppercase;color:var(--soft);padding:14px 4px 2px}
+.menu-sec:first-child{padding-top:2px}
+.link-ajuda{border:0;background:none;color:var(--mag);font-weight:600;font-size:13px;padding:6px;margin-bottom:2px}
+.f-campo{display:block;margin:0 0 12px}.f-campo>span{display:block;font-size:12.5px;font-weight:500;color:var(--soft);margin-bottom:5px}
+.f-campo input[type=text],.f-campo textarea,.f-campo select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);outline:none;user-select:text;-webkit-user-select:text}
+.f-campo textarea{min-height:80px;resize:vertical}
+.f-ck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:500}
+.f-pg{font:600 12px var(--fonte);color:var(--mag);margin:6px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.diag{font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--chip);border-radius:10px;padding:10px;max-height:46dvh;overflow:auto;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+.comp-op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
+.comp-op b{display:block;font-weight:600}.comp-op small{display:block;color:var(--soft);font-size:12.5px}
+.comp-op.on{border-color:var(--mag);background:var(--magt)}
+#vozBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:150;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:4px 6px 4px 14px;box-shadow:0 6px 20px #0f1b2d33;max-width:94vw}
+#vozBar span{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+body.lendo #vozBar{bottom:calc(110px + env(safe-area-inset-bottom))}
+.sc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sc-pg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.sc-pg img{width:100%;aspect-ratio:.72;object-fit:contain;background:#fff;border-radius:4px;box-shadow:0 1px 3px #0f1b2d24}
+.sc-pg .ac{display:flex;justify-content:space-between}.sc-pg .ac .ib{width:36px;height:36px}
+.sc-pg small{color:var(--soft);font-size:12px;text-align:center}
 @media (min-width:700px){.bib-grade{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}}
 </style>
 <script src="lib/pdf.min.js"></script>
@@ -328,11 +349,11 @@ body.lendo main{height:100dvh}
       <button class="at" id="aJuntar"><span class="icb"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><path d="M11 8h3a2 2 0 0 1 2 2v1"/></svg></span>Juntar PDFs</button>
       <button class="at" id="aImagens"><span class="icb"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>Fotos em PDF</button>
       <button class="at" id="aAssin"><span class="icb"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c3 0 4-9 7-9 2 0 0 7 2 7s3-3 4-3 1 2 3 2"/><path d="M3 21h18"/></svg></span>Assinaturas</button>
-      <button class="at" id="aAjuda"><span class="icb"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg></span>Ajuda</button>
+      <button class="at" id="aScanner"><span class="icb"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span>Escanear</button>
     </div>
     <div class="secao">Recentes <button id="bLimparRec" hidden>Limpar</button></div>
     <div id="recentes"></div>
-    <div class="rodape">Jota PDF · versão <span id="verRod"></span></div>
+    <div class="rodape"><button id="aAjuda" class="link-ajuda">Como usar o Jota PDF</button><br>Jota PDF · versão <span id="verRod"></span></div>
   </div></section>
 
   <!-- LEITOR -->
@@ -398,7 +419,24 @@ body.lendo main{height:100dvh}
 
 <script>
 'use strict';
-const VERSAO = '1226-06';
+const VERSAO = '1226-07';
+// Registro de erros: guarda os últimos problemas neste aparelho para o usuário enviar (Configurações > Diagnóstico)
+const DIAG = {
+  chave: 'jota-erros',
+  lista() { try { return JSON.parse(localStorage.getItem(this.chave)) || [] } catch (e) { return [] } },
+  add(m, tipo = 'erro') {
+    try {
+      m = String(m || '').slice(0, 600); if (!m) return;
+      const l = this.lista(); const ult = l[l.length - 1];
+      if (ult && ult.m === m && Date.now() - ult.t < 3000) return;
+      l.push({t: Date.now(), v: VERSAO, tipo, tela: document.body && document.body.dataset.tela || '', m});
+      localStorage.setItem(this.chave, JSON.stringify(l.slice(-40)));
+    } catch (e) {}
+  },
+  limpar() { try { localStorage.removeItem(this.chave) } catch (e) {} }
+};
+addEventListener('error', e => { if (e.message) DIAG.add(e.message + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')) });
+addEventListener('unhandledrejection', e => { const r = e.reason; DIAG.add('promessa: ' + (r && (r.stack || r.message) || r)) });
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const {PDFDocument, rgb, degrees, StandardFonts, BlendMode, LineCapStyle, PDFName, PDFHexString} = PDFLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
@@ -439,6 +477,10 @@ const IC = {
   esq: '<path d="M15 18l-6-6 6-6"/>', dir: '<path d="m9 18 6-6-6-6"/>',
   sumario: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   lua: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  comprimir: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
+  form: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 14h10M14 9h3"/>',
+  voz: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  scanner: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
   livro: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19M9 7h6"/>',
   engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   agua: '<path d="M12 2.7s-6 6.3-6 11.3a6 6 0 0 0 12 0c0-5-6-11.3-6-11.3z"/>',
@@ -495,7 +537,7 @@ const QUALI = {alta: [2400, .9], media: [1800, .82], leve: [1280, .72]};
    Utilidades de interface
    ========================================================================= */
 let toastT;
-function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms) }
+function toast(msg, ms = 2400) { if (/^(Não |Erro|Falha)/.test(msg)) DIAG.add(msg, 'aviso'); const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms) }
 function carregando(on, txt = 'Carregando…') { $('#carregando').hidden = !on; $('#carTxt').textContent = txt }
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const hex2rgb = h => { h = h.replace('#', ''); return rgb(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255) };
@@ -665,7 +707,7 @@ async function pdfComoImagens(b, out, f = {}) {
       const pg = await d.getPage(i + 1), vp1 = pg.getViewport({scale: 1}), esc = Math.min(2.2, 2600 / Math.max(vp1.width, vp1.height)), vp = pg.getViewport({scale: esc});
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      await pg.render({canvasContext: x, viewport: vp}).promise;
+      await pg.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
       const img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
       out.addPage([vp1.width, vp1.height]).drawImage(img, {x: 0, y: 0, width: vp1.width, height: vp1.height});
@@ -1343,7 +1385,7 @@ async function abrirGerenciador() {
     if (!$('#t-paginas').classList.contains('on')) break;
     const page = await E.doc.getPage(i + 1), vp0 = page.getViewport({scale: 1}), s = 220 / Math.max(vp0.width, vp0.height), vp = page.getViewport({scale: s});
     const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.aspectRatio = `${vp.width}/${vp.height}`;
-    await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+    await page.render({canvasContext: c.getContext("2d"), viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
     const ph = gr.children[i] && gr.children[i].querySelector('.ph'); if (ph) ph.replaceWith(c);
   }
 }
@@ -1568,7 +1610,7 @@ async function gravarProjeto() {
   if (!E.doc || !E.id) return;
   try {
     let mini = E.mini;
-    if (!mini || E.pagMini !== E.atual) { try { const pg = await E.doc.getPage(1), vp0 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 120 / vp0.width}); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; mini = E.mini = c.toDataURL('image/jpeg', .7); E.pagMini = E.atual } catch (e) {} }
+    if (!mini || E.pagMini !== E.atual) { try { const pg = await E.doc.getPage(1), vp0 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 120 / vp0.width}); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise; mini = E.mini = c.toDataURL('image/jpeg', .7); E.pagMini = E.atual } catch (e) {} }
     await BD.put({id: E.id, nome: E.nome, bytes: E.bytes, anots: E.anots, pagina: E.atual, zoom: E.zoom, paginas: E.pags.length, atualizado: Date.now(), mini});
     const todos = (await BD.todos()).sort((a, b) => b.atualizado - a.atualizado);
     for (const d of todos.slice(Math.max(1, +AJ.maxRecentes || 12))) await BD.del(d.id);
@@ -1613,11 +1655,17 @@ function desenharBusca(i) {
 $('#bMenu').onclick = async () => {
   const it = (k, icn, t, s) => `<button class="menu-it" data-k="${k}"><span class="bolha">${ic(icn)}</span><span>${t}${s ? `<small>${s}</small>` : ''}</span></button>`;
   const d = document.createElement('div');
-  d.innerHTML = it('salvar', 'baixar', 'Salvar no aparelho', 'PDF com as marcações, na pasta Downloads') + it('comp', 'compart', 'Compartilhar', 'WhatsApp, e-mail, Drive…') +
-    it('lista', 'lista', 'Lista de marcações', `${E.anots.length} no documento`) + it('sumario', 'sumario', 'Sumário do PDF') +
-    it('copiar', 'copiar', 'Copiar texto da página', `Página ${E.atual + 1}`) + it('agua', 'agua', "Marca d'água") + it('numero', 'numero', 'Numerar páginas') +
-    it('livro', 'livro', 'Ler no modo livro', 'Páginas viradas, temas de leitura, na Biblioteca') + it('juntar', 'juntar', 'Juntar com outros PDFs') + it('noturno', 'lua', AJ.noturno ? 'Desligar modo noturno' : 'Modo noturno', 'Página escura para ler à noite') +
-    it('info', 'info', 'Informações do arquivo') + it('config', 'engrenagem', 'Configurações') + it('fechar', 'fechardoc', 'Fechar documento');
+  const sec = t => `<div class="menu-sec">${t}</div>`;
+  const nCampos = window.FERRAMENTAS ? await FERRAMENTAS.contarCampos() : 0;
+  d.innerHTML = sec('Arquivo') + it('salvar', 'baixar', 'Salvar no aparelho', 'PDF com as marcações, na pasta Downloads') + it('comp', 'compart', 'Compartilhar', 'WhatsApp, e-mail, Drive…') +
+    it('comprimir', 'comprimir', 'Reduzir tamanho', 'Para mandar mais leve') + it('info', 'info', 'Informações do arquivo') +
+    sec('Documento') + (nCampos ? it('form', 'form', 'Preencher formulário', `${nCampos} ${nCampos === 1 ? 'campo' : 'campos'} neste PDF`) : '') +
+    it('sumario', 'sumario', 'Sumário do PDF') + it('lista', 'lista', 'Lista de marcações', `${E.anots.length} no documento`) +
+    it('copiar', 'copiar', 'Copiar texto da página', `Página ${E.atual + 1}`) + it('voz', 'voz', 'Ler em voz alta', `A partir da página ${E.atual + 1}`) +
+    sec('Ferramentas') + it('agua', 'agua', "Marca d'água") + it('numero', 'numero', 'Numerar páginas') + it('juntar', 'juntar', 'Juntar com outros PDFs') +
+    it('livro', 'livro', 'Ler no modo livro', 'Páginas viradas e temas de leitura') +
+    sec('App') + it('noturno', 'lua', AJ.noturno ? 'Desligar modo noturno' : 'Modo noturno', 'Página escura para ler à noite') +
+    it('config', 'engrenagem', 'Configurações') + it('fechar', 'fechardoc', 'Fechar documento');
   const p = abrirFolha('Opções', E.nome, d, [['Fechar', null]]);
   d.querySelectorAll('.menu-it').forEach(b => b.onclick = () => fecharFolha(b.dataset.k));
   const k = await p;
@@ -1631,6 +1679,10 @@ $('#bMenu').onclick = async () => {
   else if (k === 'noturno') { AJ.noturno = !AJ.noturno; salvarAj(); aplicarAjustes() }
   else if (k === 'config') abrirConfig();
   else if (k === 'livro') LIVROS.lerDocumentoAtual();
+  else if (['form', 'comprimir', 'voz'].includes(k) && !window.FERRAMENTAS) toast('Este recurso não carregou. Feche e abra o app de novo.', 4000);
+  else if (k === 'form') FERRAMENTAS.preencherFormulario();
+  else if (k === 'comprimir') FERRAMENTAS.comprimir();
+  else if (k === 'voz') FERRAMENTAS.lerEmVozAlta(E.atual);
   else if (k === 'info') abrirFolha('Informações', '', `<p><b>${esc(E.nome)}</b></p><p>${E.pags.length} página(s) · ${tamTxt(E.bytes.length)}<br>Página 1: ${Math.round(E.pags[0].w * .3528)} × ${Math.round(E.pags[0].h * .3528)} mm<br>${E.anots.length === 1 ? '1 marcação' : E.anots.length + ' marcações'}</p><p style="color:var(--soft);font-size:13px">As marcações ficam editáveis aqui no Jota PDF. Ao salvar ou compartilhar, elas são aplicadas no PDF (as notas viram comentários que abrem em qualquer leitor).</p>`, [['OK', null, 'pri']]);
   else if (k === 'fechar') voltarInicio();
 };
@@ -1802,7 +1854,8 @@ function montarConfig() {
     g('Arquivos no aparelho', seg('maxRecentes', 'Quantos recentes guardar', 'Cada recente guarda o PDF e as marcações.', [[6, '6'], [12, '12'], [24, '24'], [50, '50']]) +
       bt('cfgRec', 'Limpar recentes', 'Apaga os PDFs guardados no app (os arquivos originais não são afetados).', 'perigo') +
       bt('cfgTudo', 'Restaurar o app', 'Apaga recentes, assinaturas e configurações.', 'perigo')) +
-    g('Sobre', `<div class="sobre"><img class="ic" src="icon-192.png" alt=""><img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF"><small>Leitor e editor de PDF · versão ${VERSAO}</small><button class="btn" id="cfgAtual">Procurar atualização</button></div>`);
+    g('Diagnóstico', `<div class="cfg-l"><span class="tx"><b>Registro de erros</b><small>${DIAG.lista().length ? DIAG.lista().length + ' registro(s). Se algo falhar, envie para quem cuida do app.' : 'Nenhum erro registrado neste aparelho.'}</small></span><button class="btn" id="cfgDiag" style="padding:9px 14px">Ver</button></div>`) +
+    g('Sobre', `<div class="sobre"><img class="ic" src="icon-192.png" alt=""><img class="wm wm-c" src="palavra.png" alt="Jota PDF"><img class="wm wm-e" src="palavra-escura.png" alt="Jota PDF"><small>Leitor e editor de PDF · versão ${VERSAO}</small><button class="btn" id="cfgAtual">Procurar atualização</button>${sessionStorage.getItem('jota-twa') === '1' ? '' : '<a class="link-ajuda" href="android/Jota-PDF.apk" download="Jota PDF.apk">Baixar o app para Android (APK)</a>'}</div>`);
   const C = $('#cfgCorpo');
   C.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => { const k = sg.dataset.k; AJ[k] = typeof AJ_PADRAO[k] === 'number' ? +b.dataset.v : b.dataset.v; salvarAj(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); aplicarAjustes(); if (k === 'zoomInicial' && E.doc) layout() }));
   C.querySelectorAll('.sw').forEach(b => b.onclick = () => { const k = b.dataset.k; AJ[k] = !AJ[k]; b.setAttribute('aria-checked', AJ[k]); salvarAj(); aplicarAjustes() });
@@ -1816,6 +1869,7 @@ function montarConfig() {
     for (const d of await BD.todos()) await BD.del(d.id);
     ['jota-cfg', 'jota-assin', 'jota-ajustes'].forEach(k => localStorage.removeItem(k)); location.reload();
   };
+  $('#cfgDiag').onclick = () => { if (window.FERRAMENTAS) FERRAMENTAS.diagnostico(); else abrirFolha('Registro de erros', '', `<div class="diag">${esc(DIAG.lista().map(e => e.m).join('\n') || 'Nenhum erro registrado.')}</div>`, [['Fechar', null]]) };
   $('#cfgAtual').onclick = async () => {
     carregando(true, 'Procurando…');
     try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); const novo = r && (r.installing || r.waiting); carregando(false); if (novo) { toast('Atualizando…'); setTimeout(() => location.reload(), 1200) } else toast('Você já está com a versão mais nova.') }
@@ -1840,7 +1894,7 @@ function mostrarTela(t) {
 }
 function atualizarTopo() { if (!$('#t-leitor').classList.contains('on')) return; $('#tTitulo').textContent = E.nome || 'Documento'; $('#tSub').textContent = `${E.pags.length} página${E.pags.length === 1 ? '' : 's'}${E.anots.length ? ' · ' + (E.anots.length === 1 ? '1 marcação' : E.anots.length + ' marcações') : ''}` }
 async function voltarInicio() { await gravarProjeto(); selecionar(null); definirFerramenta(null); definirAba('ler'); $('#buscaBar').hidden = true; mostrarTela('inicio') }
-$('#bVoltar').onclick = () => { if ($('#t-config').classList.contains('on')) $('#cfgVoltar').click(); else if ($('#t-paginas').classList.contains('on')) $('#pgVoltar').click(); else if ($('#t-juntar').classList.contains('on')) $('#jVoltar').click(); else voltarInicio() };
+$('#bVoltar').onclick = () => { if ($('#t-config').classList.contains('on')) $('#cfgVoltar').click(); else if ($('#t-paginas').classList.contains('on')) $('#pgVoltar').click(); else if ($('#t-juntar').classList.contains('on')) $('#jVoltar').click(); else if ($('#t-scanner') && $('#t-scanner').classList.contains('on')) $('#scVoltar').click(); else voltarInicio() };
 $('#bMarca').onclick = () => { if (!$('#t-inicio').classList.contains('on')) $('#bVoltar').click() };
 const _mudouOrig = mudou;
 mudou = function (p) { _mudouOrig(p); atualizarTopo() };
@@ -1938,6 +1992,7 @@ if ('launchQueue' in window) launchQueue.setConsumer(async p => {
   });
 })();
 </script>
+<script src="ferramentas.js" onerror="window.FERRAMENTAS_FALHOU = true"></script>
 <script src="livros.js" onerror="window.LIVROS_FALHOU = true; dispatchEvent(new Event('livros-pronto'))"></script>
 </body>
 </html>
