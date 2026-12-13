@@ -1,14 +1,14 @@
 {
   "name": "Guia de Linhas Pinda",
   "short_name": "Linhas Pinda",
-  "description": "Itinerários das linhas urbanas de Pindamonhangaba, ponto a ponto, com GPS",
+  "description": "Itinerário rua a rua das linhas urbanas de Pindamonhangaba, com mapa e navegação por voz",
   "id": "/guia-itinerarios/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#e8501f",
-  "theme_color": "#e8501f",
+  "background_color": "#1048c9",
+  "theme_color": "#1048c9",
   "lang": "pt-BR",
   "icons": [
     {
