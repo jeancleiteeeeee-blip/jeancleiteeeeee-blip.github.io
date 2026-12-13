@@ -192,7 +192,7 @@
   }
   function iniciarVoz(fonte) {
     if (!vozDisponivel()) return toast('Este aparelho não tem leitura em voz alta disponível.', 4000);
-    pararVoz(); VOZ.ativo = true; VOZ.pausado = false; VOZ.fonte = fonte; VOZ.lidoAlgo = false;
+    pararVoz(); VOZ.ativo = true; VOZ.pausado = false; VOZ.fonte = fonte; VOZ.lidoAlgo = false; VOZ.tela = document.body.dataset.tela;
     if (!speechSynthesis.getVoices().length) speechSynthesis.onvoiceschanged = () => {};
     proximoTrecho(false);
   }
@@ -336,6 +336,6 @@
   if (typeof _ab === 'function') window.abrirBytes = async function () { const r = await _ab.apply(this, arguments); setTimeout(avisarFormulario, 900); return r };
   // para a voz ao sair do documento
   const _mt = window.mostrarTela;
-  if (typeof _mt === 'function') window.mostrarTela = function (t) { if (VOZ.ativo && t !== 'leitor') pararVoz(); return _mt.apply(this, arguments) };
+  if (typeof _mt === 'function') window.mostrarTela = function (t) { if (VOZ.ativo && t !== VOZ.tela) pararVoz(); return _mt.apply(this, arguments) };
   window.FERRAMENTAS = {contarCampos, preencherFormulario, comprimir, lerEmVozAlta, iniciarVoz, pararVoz, abrirScanner, diagnostico};
 })();

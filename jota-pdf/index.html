@@ -271,8 +271,23 @@ body.lendo main{height:100dvh}
 #lvArea{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 6px)}
 #t-livro.epub #lvPdf,#t-livro.pdf #lvEpub{display:none}
 #lvEpub{width:100%;height:100%}
-#lvPdf{width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
-#lvPdf.largura{align-items:flex-start}
+#lvPdf{width:100%;height:100%;overflow:auto;display:flex;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#lvFolha{margin:auto;transform-origin:0 0}#lvPdf.largura #lvFolha,#lvPdf.zoom #lvFolha{margin:0 auto}#lvPdf.zoom #lvFolha{padding:0 6px}
+#lvBrilho{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9}
+#lvSel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:12;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:light-dark(#fff,#20252e);color:var(--ink);box-shadow:0 6px 24px #0004;max-width:calc(100% - 16px)}
+#lvSel[hidden]{display:none}
+#lvSel .lv-cor{width:30px;height:30px;border-radius:50%;border:2px solid #0002;flex:none}
+#lvSel .lv-sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+#lvSel button:not(.lv-cor){border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 5px;font-size:11px}
+#lvSel button svg.i{width:20px;height:20px}
+.lv-cit{margin:0 0 12px;padding:6px 0 6px 12px;border-left:4px solid;font-family:Georgia,serif;font-size:15px;line-height:1.45;color:var(--ink);max-height:30dvh;overflow:auto}
+.lv-cores{display:flex;gap:12px;margin-bottom:12px}.lv-cores button{width:36px;height:36px;border-radius:50%;border:2px solid #0002}.lv-cores button.on{outline:3px solid var(--mag);outline-offset:2px}
+.lv-lista>button.lv-dst{border-left:5px solid;border-radius:2px;margin:0 0 6px}.lv-dst span{display:block;font-family:Georgia,serif;font-weight:400;line-height:1.4}
+.lv-dst em{display:block;font-style:normal;color:var(--mag);font-size:13.5px;margin-top:4px}.lv-dst small{margin-top:4px}
+.lv-busca{display:flex;gap:8px;margin-bottom:10px}.lv-busca input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,transparent);color:var(--ink)}
+.lv-res>button{font-weight:400;line-height:1.4}.lv-res small{display:block;color:var(--soft);font-size:12px;font-weight:600;margin-bottom:2px}.lv-res mark{background:#ffd40080;color:inherit;border-radius:2px;padding:0 1px}
+.lv-qtd{font-size:12.5px;color:var(--soft);padding:0 4px 6px}
+.lv-bri{display:flex;align-items:center;gap:10px}.lv-bri input{flex:1;accent-color:var(--mag)}.lv-bri svg.i{color:var(--soft)}
 #lvFolha canvas{display:block;box-shadow:0 1px 6px #0003}
 #t-livro.lv-escuro #lvFolha canvas{box-shadow:none}
 .lv-barra{position:absolute;left:0;right:0;z-index:10;background:light-dark(#fffffff2,#161a21f2);color:var(--ink);backdrop-filter:blur(8px);transition:transform .2s,opacity .2s;opacity:0;pointer-events:none}
@@ -419,7 +434,7 @@ body.lendo #vozBar{bottom:calc(110px + env(safe-area-inset-bottom))}
 
 <script>
 'use strict';
-const VERSAO = '1226-07';
+const VERSAO = '1226-08';
 // Registro de erros: guarda os últimos problemas neste aparelho para o usuário enviar (Configurações > Diagnóstico)
 const DIAG = {
   chave: 'jota-erros',
@@ -779,30 +794,45 @@ function layout() {
   if (!E.pags.length || E.pags.some(p => !p.el)) return;
   E.escala = larguraBase() * E.zoom;
   for (const p of E.pags) { p.el.style.width = p.w * E.escala + 'px'; p.el.style.height = p.h * E.escala + 'px' }
-  renderVisiveis(true);
+  // desenha no próximo quadro, depois que a posição da rolagem (âncora do zoom) já foi acertada:
+  // calcular agora, com a rolagem antiga, apagava a página que está na tela e ela piscava em branco
+  agendarVis();
 }
 let rafVis = 0;
 function agendarVis() { if (!rafVis) rafVis = requestAnimationFrame(() => { rafVis = 0; renderVisiveis() }) }
 function renderVisiveis(forcar) {
   if (!E.doc || !E.pags.length || E.pags.some(p => !p.el)) return;
-  const sc = $('#paginas'), top = sc.scrollTop, bot = top + sc.clientHeight, mar = sc.clientHeight;
+  const sc = $('#paginas'), top = sc.scrollTop, bot = top + sc.clientHeight, perto = E.zoom > 1.6;
+  const mar = sc.clientHeight * (perto ? .5 : 1), lim = sc.clientHeight * (perto ? 2 : 4), pedir = [];
   let atual = E.atual, melhor = -1;
   E.pags.forEach((p, i) => {
     const y0 = p.el.offsetTop, y1 = y0 + p.el.offsetHeight;
     const vis = y1 > top - mar && y0 < bot + mar;
-    if (vis && (p.esc !== E.escala || forcar && !p.tarefa && p.esc !== E.escala)) renderPagina(i);
-    if (!vis && (y1 < top - 4 * mar || y0 > bot + 4 * mar) && p.esc) { p.cv.width = p.cv.height = 0; p.esc = 0 }
+    if (vis && p.esc !== E.escala) pedir.push([Math.abs((y0 + y1) / 2 - (top + bot) / 2), i]);
+    if (!vis && (y1 < top - lim || y0 > bot + lim) && p.esc) { p.cv.width = p.cv.height = 0; p.esc = 0 }
     const ov = Math.min(y1, bot) - Math.max(y0, top);
     if (ov > melhor) { melhor = ov; atual = i }
   });
+  filaR = pedir.sort((a, b) => a[0] - b[0]).map(x => x[1]); bombearRender();  // a página do meio da tela primeiro
   if (atual !== E.atual) { E.atual = atual; salvarProjeto() }
   $('#chipPag').textContent = `${E.atual + 1} / ${E.pags.length}`;
 }
+// no máximo 2 páginas desenhando ao mesmo tempo: com zoom alto, várias de uma vez estouravam a memória
+// do celular e a tela piscava (o Android descarta as imagens quando falta memória)
+let filaR = [], ativosR = 0;
+function bombearRender() {
+  while (ativosR < 2 && filaR.length) {
+    const i = filaR.shift(), p = E.pags[i];
+    if (!p || !p.el || p.esc === E.escala || (p.tarefa && p.tarefaEsc === E.escala)) continue;
+    ativosR++; renderPagina(i).catch(() => {}).finally(() => { ativosR--; bombearRender() });
+  }
+}
+const MAX_PIX = (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 6e6 : 9e6;
 async function renderPagina(i) {
   const p = E.pags[i], esc = E.escala;
   if (p.tarefa) { if (p.tarefaEsc === esc) return; try { p.tarefa.cancel() } catch (e) {} }
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  let s = esc * dpr; const max = 16e6; if (p.w * s * p.h * s > max) s = Math.sqrt(max / (p.w * p.h));
+  let s = esc * dpr; const max = MAX_PIX; if (p.w * s * p.h * s > max) s = Math.sqrt(max / (p.w * p.h));
   const page = await E.doc.getPage(i + 1);
   const vp = page.getViewport({scale: s});
   const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
@@ -850,7 +880,7 @@ $('#chipPag').onclick = async () => {
   sc.addEventListener('touchstart', e => {
     if (e.touches.length === 2 && E.doc) {
       e.preventDefault(); cancelarGesto();
-      const m = meio(e.touches); g = {d0: dist(e.touches), m0: m, s: 1, dx: 0, dy: 0, a: ancora(m.x, m.y)};
+      const m = meio(e.touches); g = {d0: dist(e.touches), m0: m, s: 1, dx: 0, dy: 0, a: ancora(m.x, m.y)}; fol.style.willChange = 'transform';
     }
   }, {passive: false});
   sc.addEventListener('touchmove', e => {
@@ -860,7 +890,7 @@ $('#chipPag').onclick = async () => {
     fol.style.transformOrigin = `${ox}px ${oy}px`; fol.style.transform = `translate(${g.dx}px,${g.dy}px) scale(${g.s})`;
   }, {passive: false});
   const fim = () => {
-    if (!g) return; const x = g; g = null; fol.style.transform = ''; fol.style.transformOrigin = '';
+    if (!g) return; const x = g; g = null; fol.style.transform = ''; fol.style.transformOrigin = ''; fol.style.willChange = '';
     E.zoom = clamp(E.zoom * x.s, .5, 5); layout(); aplicarAncora({...x.a, cx: x.a.cx + x.dx, cy: x.a.cy + x.dy}); salvarProjeto();
   };
   sc.addEventListener('touchend', e => { if (e.touches.length < 2) fim() });
