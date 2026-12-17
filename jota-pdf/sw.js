@@ -1,12 +1,12 @@
 // Jota PDF: guarda o app no aparelho (funciona sem internet) e recebe arquivos compartilhados.
-const CACHE = 'jota-pdf-1226-08';
+const CACHE = 'jota-pdf-1226-09';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './apple-touch-icon.png', './logo-96.png', './palavra.png', './palavra-escura.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js', './lib/jszip.min.js', './lib/epub.min.js', './livros.js', './ferramentas.js',
+  './apple-touch-icon.png', './logo-96.png', './palavra.png', './palavra-escura.png', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js', './lib/jszip.min.js', './lib/epub.min.js', './livros.js', './ferramentas.js', './seguranca.js', './ocr.js',
   './fonts/barlow-400.woff2', './fonts/barlow-500.woff2', './fonts/barlow-600.woff2', './fonts/barlow-700.woff2',
   './fonts/barlow-condensed-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP))); self.skipWaiting() });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x !== 'jota-compartilhado').map(x => caches.delete(x)))));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x !== 'jota-compartilhado' && x !== 'jota-ocr').map(x => caches.delete(x)))));
   self.clients.claim();
 });
 self.addEventListener('fetch', e => {
@@ -27,6 +27,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (/\.apk$/.test(u.pathname)) return;  // download do app Android: direto da internet, sem guardar
   // bibliotecas e fontes: do aparelho primeiro; a tela do app: da internet primeiro (pega atualizações)
+  // reconhecimento de texto (9 MB): guardado à parte, para não baixar de novo a cada versão do app
+  if (/\/ocr\//.test(u.pathname)) { e.respondWith(caches.open('jota-ocr').then(c => c.match(e.request).then(r => r || fetch(e.request).then(x => { if (x.ok) c.put(e.request, x.clone()); return x })))); return }
   const fixo = /\/(lib|fonts)\//.test(u.pathname) || /\.png$/.test(u.pathname);
   if (fixo) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(x => { const c = x.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return x })));
   // sem o atraso de cache do navegador (no GitHub chega a 10 min), para a versão nova chegar na hora
